@@ -1,6 +1,6 @@
 # Multi-arch PostGIS: the official postgis/postgis image is amd64-only.
 # postgres:18 already has the PGDG apt repository configured.
-FROM postgres:18
+FROM postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
 RUN apt-get update \
  && apt-get install -y --no-install-recommends postgresql-18-postgis-3 \
  && rm -rf /var/lib/apt/lists/*

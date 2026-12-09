@@ -16,6 +16,7 @@ import (
 
 	"github.com/tellbow/alvyo/api/internal/auth"
 	"github.com/tellbow/alvyo/api/internal/mailer"
+	"github.com/tellbow/alvyo/api/internal/places"
 	"github.com/tellbow/alvyo/api/internal/routing"
 	"github.com/tellbow/alvyo/api/internal/spam"
 	"github.com/tellbow/alvyo/api/internal/testdb"
@@ -201,7 +202,7 @@ func TestRouteReach(t *testing.T) {
 			return
 		}
 		// The shortest path tree (both ways for there and back).
-		_, _ = w.Write([]byte("from_node,to_node,time,geometry\n-1,0,0,9.4466 47.0446\n0,1,600000,9.4466 47.0446;9.46 47.05\n"))
+		_, _ = w.Write([]byte("from_node,to_node,time,geometry,grade\n-1,0,0,9.4466 47.0446,0\n0,1,600000,9.4466 47.0446;9.46 47.05,3\n"))
 	}))
 	t.Cleanup(gh.Close)
 	pool := testdb.New(t)
@@ -211,6 +212,7 @@ func TestRouteReach(t *testing.T) {
 		DB:        pool,
 		Auth:      &auth.Service{DB: pool, Mail: rec, PublicURL: origin},
 		Router:    &routing.Router{GraphHopper: &routing.GraphHopper{URL: gh.URL}, Outlines: &routing.Outliner{DB: pool}},
+		Places:    &places.Store{DB: pool},
 		PublicURL: origin,
 	})
 	srv := httptest.NewServer(h)
@@ -256,6 +258,37 @@ func TestRouteReach(t *testing.T) {
 	}
 	if q := asked.Load().(url.Values); q["reverse_flow"] == nil {
 		t.Errorf("there and back asked GraphHopper %v", q)
+	}
+
+	// Towards the point: the stops and huts on the tree's paths, timed at
+	// the user's pace (2) with the hardest grade on the way.
+	for _, p := range []struct {
+		kind, name string
+		lon, lat   float64
+	}{{"hut", "Hütte am Weg", 9.4601, 47.0501}, {"pt_stop", "Weit weg", 9.6, 47.1}, {"hotel", "Hotel am Weg", 9.46, 47.05}} {
+		if _, err := pool.Exec(context.Background(), `INSERT INTO places (kind, name, source, source_id, geom)
+			VALUES ($1, $2, 'osm', $2, ST_SetSRID(ST_MakePoint($3, $4), 4326))`, p.kind, p.name, p.lon, p.lat); err != nil {
+			t.Fatal(err)
+		}
+	}
+	to := from(9.4466, 47.0446)
+	to["to"] = true
+	code, body = c.do("POST", "/api/v1/routing/reach", to)
+	var towards struct {
+		Areas  []routing.ReachArea `json:"areas"`
+		Starts []reachStart        `json:"starts"`
+	}
+	_ = json.Unmarshal(body, &towards)
+	if code != http.StatusOK || len(towards.Areas) != 3 || len(towards.Starts) != 1 ||
+		towards.Starts[0].Name != "Hütte am Weg" || towards.Starts[0].DurationS != 1200 || towards.Starts[0].SACGrade != 3 {
+		t.Errorf("towards: %d %s", code, body)
+	}
+	if q := asked.Load().(url.Values); q["reverse_flow"][0] != "true" {
+		t.Errorf("towards asked GraphHopper %v", q)
+	}
+	to["back"] = true
+	if code, _ := c.do("POST", "/api/v1/routing/reach", to); code != http.StatusUnprocessableEntity {
+		t.Errorf("towards and back: %d, want 422", code)
 	}
 
 	if code, _ := c.do("POST", "/api/v1/routing/reach", from(9.2, 47.1)); code != http.StatusUnprocessableEntity {

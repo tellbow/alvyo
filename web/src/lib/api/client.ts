@@ -12,6 +12,7 @@ export type JourneySummary = components['schemas']['JourneySummary'];
 export type Place = components['schemas']['Place'];
 export type Pin = components['schemas']['Pin'];
 export type FoundPlace = components['schemas']['Found'];
+export type ReachStart = components['schemas']['ReachStart'];
 
 /** Huma cannot mark nested objects as nullable; the API sends null for these. */
 type Nullable<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | null };

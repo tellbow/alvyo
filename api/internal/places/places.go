@@ -75,6 +75,16 @@ func (s *Store) Nearby(ctx context.Context, q Query) ([]Place, error) {
 	if limit <= 0 || limit > MaxResults {
 		limit = MaxResults
 	}
+	return s.nearby(ctx, q, radius, limit)
+}
+
+// Around is Nearby up to limit places instead of MaxResults: the stops and
+// huts from which to reach a summit.
+func (s *Store) Around(ctx context.Context, q Query, limit int) ([]Place, error) {
+	return s.nearby(ctx, q, q.RadiusM, limit)
+}
+
+func (s *Store) nearby(ctx context.Context, q Query, radius, limit int) ([]Place, error) {
 	rows, err := s.DB.Query(ctx, `
 		WITH here AS (SELECT ST_SetSRID(ST_MakePoint($1, $2), 4326) AS g)
 		SELECT p.id, p.kind, p.name, p.detail, CASE WHEN p.source = 'didok' THEN p.source_id ELSE '' END,

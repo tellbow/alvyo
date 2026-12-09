@@ -1080,7 +1080,7 @@ on 2026-10-05, 62 on 2026-10-05, 66 on 2026-10-07 (from issue 17), 67 on
 Outdooractive, SchweizMobil, the swisstopo app and others, and waits for
 Garmin. 44 is from the project owner on 2026-09-29, 89 on 2026-12-09.
 
-#### 89. Starting points for a summit («Hierher», proposed)
+#### 89. Starting points for a summit («Hierher», started)
 
 «Wie weit komme ich?» turned round: one picks the summit (Üssers Barrhorn)
 and asks where to start. Proposed on 2026-12-09 after feedback issue 97;
@@ -1106,6 +1106,21 @@ the starting points to offer were decided then: stops, car parks and huts.
 - Order: stops and huts on the website; car parks after the licensing
   check (ODbL share-alike for a car-park table Alvyo derives and serves,
   `.claude/rules/licensing.md`); then the app.
+
+Done (2026-12-09): the website. «Reichweite» has «Von hier / Hierher»;
+`to` on `/routing/reach` gives the areas from the backwards tree and
+`starts`: the stops and huts (up to 3000, the nearest first) within 300 m
+of a node reached within 8 hours, with the time at one's pace and the
+hardest grade on the way, the quickest first. `/reach-tree` sends that
+grade as a fifth column (an older image's four still parse, grade 0).
+On the map as dots in the areas' colours; in the panel the 30 quickest,
+filtered by hours, grade and kind; a start or a click in an area opens
+the planner from there to the destination. The grade is that of the
+quickest way: a start whose quickest way is T5 is left out at «Bis T4»,
+even with a slower T4 way.
+
+Open: kind icons on the map (dots for now), the hint at a hut to plan it
+as «Mehrtägig», «Anreise» from a stop, car parks, the app.
 
 #### 72. The Android app (issue 8, started)
 

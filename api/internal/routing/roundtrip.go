@@ -47,11 +47,13 @@ const overreach = 1.15
 // sptEdge is an edge leaving a node GraphHopper's shortest path tree
 // reaches: its way from node from to node to ([lon, lat]), and the time at to
 // by it (or from to, flowing back), in ms. The start's edge comes from -1 and
-// is its point alone.
+// is its point alone. grade: the hardest SAC grade on the tree's way through
+// it (1–6, 0 unknown).
 type sptEdge struct {
 	from, to int64
 	ms       float64
 	way      [][2]float64
+	grade    int
 }
 
 // nodeTimes returns each node's time: the least by any edge to it.
@@ -100,7 +102,7 @@ func (g *GraphHopper) spt(ctx context.Context, p geo.Point, profile string, seco
 	}
 	rd := csv.NewReader(resp.Body)
 	rd.ReuseRecord = true
-	if _, err := rd.Read(); err != nil { // from_node,to_node,time,geometry
+	if _, err := rd.Read(); err != nil { // from_node,to_node,time,geometry[,grade]
 		return nil, fmt.Errorf("routing: spt: %w", err)
 	}
 	var edges []sptEdge
@@ -119,6 +121,11 @@ func (g *GraphHopper) spt(ctx context.Context, p geo.Point, profile string, seco
 			return nil, fmt.Errorf("routing: spt: %w", err)
 		}
 		e := sptEdge{from: from, to: to, ms: ms}
+		if len(rec) > 4 { // an image from before the grade: none
+			if e.grade, err = strconv.Atoi(rec[4]); err != nil {
+				return nil, fmt.Errorf("routing: spt: %w", err)
+			}
+		}
 		for pt := range strings.SplitSeq(rec[3], ";") {
 			lon, lat, _ := strings.Cut(pt, " ")
 			x, err1 := strconv.ParseFloat(lon, 64)

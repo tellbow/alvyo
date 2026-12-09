@@ -5055,6 +5055,10 @@
               "alpine"
             ],
             "type": "string"
+          },
+          "to": {
+            "description": "Towards the point instead: the areas from which it is reached, and the stops and huts to start from",
+            "type": "boolean"
           }
         },
         "required": [
@@ -5071,10 +5075,65 @@
               "$ref": "#/components/schemas/ReachArea"
             },
             "type": "array"
+          },
+          "starts": {
+            "description": "With to: the stops and huts from which the point is reached within 8 hours, the quickest first",
+            "items": {
+              "$ref": "#/components/schemas/ReachStart"
+            },
+            "type": "array"
           }
         },
         "required": [
           "areas"
+        ],
+        "type": "object"
+      },
+      "ReachStart": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "description": "lon, lat",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "detail": {
+            "description": "As a place's",
+            "type": "string"
+          },
+          "duration_s": {
+            "description": "To the point at the user's pace, timed by slope like the Swiss hiking time (approximate)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "pt_stop",
+              "hut"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sac_grade": {
+            "description": "Hardest on the way, 1–6, 0 unknown",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "detail",
+          "at",
+          "duration_s",
+          "sac_grade"
         ],
         "type": "object"
       },

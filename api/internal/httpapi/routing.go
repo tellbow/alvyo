@@ -5,9 +5,11 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 
 	"github.com/danielgtaylor/huma/v2"
 
+	"github.com/tellbow/alvyo/api/internal/places"
 	"github.com/tellbow/alvyo/api/internal/routing"
 	"github.com/tellbow/alvyo/swiss/geo"
 )
@@ -52,14 +54,36 @@ type reachInput struct {
 		From    Point  `json:"from"`
 		Profile string `json:"profile,omitempty" enum:"hike,alpine" default:"hike"`
 		Back    bool   `json:"back,omitempty" doc:"Back at the start within the hours: out and back timed each in its own direction"`
+		To      bool   `json:"to,omitempty" doc:"Towards the point instead: the areas from which it is reached, and the stops and huts to start from"`
 	}
+}
+
+func (in *reachInput) Resolve(huma.Context) []error {
+	if in.Body.Back && in.Body.To {
+		return []error{&huma.ErrorDetail{Location: "body.to", Message: "not with back", Value: true}}
+	}
+	return nil
 }
 
 type reachOutput struct {
 	Body struct {
-		Areas []routing.ReachArea `json:"areas" doc:"Reached within 2, 4 and 8 hours at the user's pace, the smallest first"`
+		Areas  []routing.ReachArea `json:"areas" doc:"Reached within 2, 4 and 8 hours at the user's pace, the smallest first"`
+		Starts []reachStart        `json:"starts,omitempty" doc:"With to: the stops and huts from which the point is reached within 8 hours, the quickest first"`
 	}
 }
+
+// reachStart is a stop or hut from which to reach the point.
+type reachStart struct {
+	Name      string     `json:"name"`
+	Kind      string     `json:"kind" enum:"pt_stop,hut"`
+	Detail    string     `json:"detail" doc:"As a place's"`
+	At        [2]float64 `json:"at" doc:"lon, lat"`
+	DurationS int        `json:"duration_s" doc:"To the point at the user's pace, timed by slope like the Swiss hiking time (approximate)"`
+	SACGrade  int        `json:"sac_grade" doc:"Hardest on the way, 1–6, 0 unknown"`
+}
+
+// startCandidates bounds the stops and huts looked at, the nearest first.
+const startCandidates = 3000
 
 // reachSlots: isochrones search GraphHopper for seconds; two at a time
 // leave it free for planning.
@@ -143,6 +167,14 @@ func registerRouting(api huma.API, d Deps) {
 			return nil, ctx.Err()
 		}
 		var areas []routing.ReachArea
+		if in.Body.To {
+			out := &reachOutput{}
+			out.Body.Areas, out.Body.Starts, err = reachTo(ctx, d, in.Body.From.geo(), in.Body.Profile, float64(u.SpeedFactor))
+			if err := legError(ctx, err); err != nil {
+				return nil, err
+			}
+			return out, nil
+		}
 		if in.Body.Back {
 			areas, err = d.Router.ReachBack(ctx, in.Body.From.geo(), in.Body.Profile, float64(u.SpeedFactor))
 		} else {
@@ -201,4 +233,33 @@ func legError(ctx context.Context, err error) error {
 		return huma.Error503ServiceUnavailable("elevation service unavailable, please retry")
 	}
 	return err
+}
+
+// reachTo gives the areas from which p is reached and the stops and huts in
+// them, each with its time and grade.
+func reachTo(ctx context.Context, d Deps, p geo.Point, profile string, pace float64) ([]routing.ReachArea, []reachStart, error) {
+	areas, way, err := d.Router.ReachTo(ctx, p, profile, pace)
+	if err != nil || len(areas) == 0 || d.Places == nil {
+		return areas, []reachStart{}, err
+	}
+	// As far as the largest area reaches.
+	radius := 0.0
+	for _, c := range areas[len(areas)-1].Outline[0] {
+		radius = max(radius, geo.Distance(p, geo.Point{Lon: c[0], Lat: c[1]}))
+	}
+	places, err := d.Places.Around(ctx, places.Query{Lon: p.Lon, Lat: p.Lat, Kinds: []string{"pt_stop", "hut"},
+		RadiusM: int(radius) + 1}, startCandidates)
+	if err != nil {
+		return nil, nil, err
+	}
+	starts := []reachStart{}
+	for _, pl := range places {
+		s, grade, ok := way.Way(geo.Point{Lon: pl.At[0], Lat: pl.At[1]})
+		if !ok {
+			continue
+		}
+		starts = append(starts, reachStart{Name: pl.Name, Kind: pl.Kind, Detail: pl.Detail, At: pl.At, DurationS: s, SACGrade: grade})
+	}
+	slices.SortStableFunc(starts, func(a, b reachStart) int { return a.DurationS - b.DurationS })
+	return areas, starts, nil
 }

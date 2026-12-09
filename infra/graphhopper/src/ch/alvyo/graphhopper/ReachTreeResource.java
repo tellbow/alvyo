@@ -5,7 +5,9 @@ import com.graphhopper.config.Profile;
 import com.graphhopper.http.GHPointParam;
 import com.graphhopper.http.ProfileResolver;
 import com.graphhopper.isochrone.algorithm.ShortestPathTree;
+import com.carrotsearch.hppc.IntIntHashMap;
 import com.graphhopper.routing.ev.BooleanEncodedValue;
+import com.graphhopper.routing.ev.IntEncodedValue;
 import com.graphhopper.routing.ev.Subnetwork;
 import com.graphhopper.routing.querygraph.QueryGraph;
 import com.graphhopper.routing.util.DefaultSnapFilter;
@@ -51,7 +53,10 @@ import static com.graphhopper.routing.util.TraversalMode.NODE_BASED;
  * include the paths the tree itself never takes, whose ends are both reached
  * faster by others. CSV: from_node, to_node, time (ms, at to_node by this
  * edge), geometry ("lon lat" pairs joined by ";", from from_node to
- * to_node). The first row is the start: from_node -1, its own point.
+ * to_node), grade (the hardest hike_rating on the tree's way from the
+ * start through this edge: 1–6 for T1–T6, 0 unknown). The first row is the
+ * start: from_node -1, its own point. The grade comes last, so a client
+ * reading only the first four columns still works.
  */
 @Path("reach-tree")
 public class ReachTreeResource {
@@ -95,14 +100,24 @@ public class ReachTreeResource {
                 profile.hasTurnCosts() ? EDGE_BASED : NODE_BASED);
         tree.setTimeLimit(timeLimitInSeconds * 1000d);
 
+        IntEncodedValue rating = graphHopper.getEncodingManager().getIntEncodedValue("hike_rating");
+
         StreamingOutput out = output -> {
             try (Writer writer = new BufferedWriter(new OutputStreamWriter(output, Helper.UTF_CS))) {
-                writer.write("from_node,to_node,time,geometry\n");
+                writer.write("from_node,to_node,time,geometry,grade\n");
                 writer.write("-1," + snap.getClosestNode() + ",0,");
-                writer.write(point(nodeAccess.getLon(snap.getClosestNode()), nodeAccess.getLat(snap.getClosestNode())) + "\n");
+                writer.write(point(nodeAccess.getLon(snap.getClosestNode()), nodeAccess.getLat(snap.getClosestNode())) + ",0\n");
                 EdgeExplorer explorer = queryGraph.createEdgeExplorer();
                 StringBuilder sb = new StringBuilder();
+                // The hardest grade on the way to each node settled; a parent
+                // is settled before its children.
+                IntIntHashMap grades = new IntIntHashMap();
                 tree.search(snap.getClosestNode(), label -> {
+                    int grade = 0;
+                    if (label.parent != null)
+                        grade = Math.max(grades.get(label.parent.node),
+                                queryGraph.getEdgeIteratorState(label.edge, label.node).get(rating));
+                    grades.put(label.node, grade);
                     // as ShortestPathTree.search steps on from the label
                     EdgeIterator iter = explorer.setBaseNode(label.node);
                     while (iter.next()) {
@@ -119,7 +134,7 @@ public class ReachTreeResource {
                                 sb.append(';');
                             sb.append(point(way.getLon(i), way.getLat(i)));
                         }
-                        sb.append('\n');
+                        sb.append(',').append(Math.max(grade, iter.get(rating))).append('\n');
                         try {
                             writer.write(sb.toString());
                         } catch (IOException e) {

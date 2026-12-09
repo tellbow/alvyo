@@ -4809,10 +4809,33 @@ export interface components {
              * @enum {string}
              */
             profile: "hike" | "alpine";
+            /** @description Towards the point instead: the areas from which it is reached, and the stops and huts to start from */
+            to?: boolean;
         };
         ReachOutputBody: {
             /** @description Reached within 2, 4 and 8 hours at the user's pace, the smallest first */
             areas: components["schemas"]["ReachArea"][];
+            /** @description With to: the stops and huts from which the point is reached within 8 hours, the quickest first */
+            starts?: components["schemas"]["ReachStart"][];
+        };
+        ReachStart: {
+            /** @description lon, lat */
+            at: number[];
+            /** @description As a place's */
+            detail: string;
+            /**
+             * Format: int64
+             * @description To the point at the user's pace, timed by slope like the Swiss hiking time (approximate)
+             */
+            duration_s: number;
+            /** @enum {string} */
+            kind: "pt_stop" | "hut";
+            name: string;
+            /**
+             * Format: int64
+             * @description Hardest on the way, 1–6, 0 unknown
+             */
+            sac_grade: number;
         };
         Relation: {
             /** @description The viewer blocked this user */

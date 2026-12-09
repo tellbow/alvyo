@@ -73,3 +73,60 @@ test('how far one gets: from a place, then from the map, on alpine ways, then pl
 		'alpine'
 	);
 });
+
+test('starting points for a summit: from where, the stops and huts by time, planning from one', async ({
+	page,
+	context
+}) => {
+	// Üssers Barrhorn (3610 m, T4) in the middle of the map.
+	await context.addInitScript(() => {
+		localStorage.setItem(
+			'alvyo.map',
+			JSON.stringify({
+				base: 'landeskarte',
+				overlays: ['wanderwege'],
+				center: [7.7341, 46.1559],
+				zoom: 13
+			})
+		);
+	});
+	const id = `to${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+	const signup = await signUp(page.request, {
+		data: {
+			email: `${id}@example.ch`,
+			username: id,
+			display_name: 'Gipfel',
+			password: 'sehr-geheim-123'
+		}
+	});
+	expect(signup.status()).toBe(200);
+
+	await page.goto('/plan/reach');
+	const panel = page.getByTestId('reach-panel');
+	await panel.getByTestId('reach-profile').selectOption('alpine');
+	await panel.getByRole('button', { name: 'Hierher' }).click();
+	await expect(panel.getByLabel('Ziel suchen')).toBeVisible();
+
+	const asked = page.waitForRequest(
+		(r) => r.url().includes('/api/v1/routing/reach') && r.postDataJSON().to === true
+	);
+	const canvas = page.locator('canvas.maplibregl-canvas');
+	const box = (await canvas.boundingBox())!;
+	await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+	await asked;
+	await expect(panel.getByTestId('reach-start')).toContainText('Ziel');
+	const items = panel.getByTestId('reach-start-item');
+	await expect(items.first()).toBeVisible({ timeout: 60_000 });
+	// The nearest is a hut, over T4 at least: the summit's own grade.
+	await expect(items.first()).toContainText(/T[4-6]/);
+
+	await panel.getByTestId('reach-starts-kind').selectOption('pt_stop');
+	await expect(items.first()).toContainText('ÖV-Haltestelle');
+	await panel.getByTestId('reach-starts-hours').selectOption('2');
+	await expect(panel.getByText('Keine Haltestelle oder Hütte passt.')).toBeVisible();
+	await panel.getByTestId('reach-starts-hours').selectOption('8');
+
+	await items.first().click();
+	await expect(page).toHaveURL(/\/plan\?from=.*&to=.*&profile=alpine&from_name=/);
+	await expect(page.getByTestId('anchor')).toHaveCount(2);
+});

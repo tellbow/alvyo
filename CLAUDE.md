@@ -1,7 +1,7 @@
 # Alvyo
 
 Swiss hiking platform replacing Komoot: Go API (`api/`, `swiss/`), SvelteKit
-web app (`web/`), Flutter iOS app (`app/`). Plan, status and open
+web app (`web/`), Flutter app for iOS and Android (`app/`). Plan, status and open
 requirements: `docs/plan.md` — read it before planning work, and update it in
 the same commit when a requirement is done or changes. Layout: `README.md`.
 

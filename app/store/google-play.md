@@ -305,6 +305,23 @@ Beobachten und verbessern › Richtlinien und Programme › App-Inhalte
     aufnehmen), uploaded to YouTube as «Nicht gelistet»: open a route,
     «Wanderung starten», the notification, lock the screen, a spoken
     turn, unlock, «Beenden». 30–60 seconds.
+- **Standortberechtigungen** (Minimum Scope Location, enforced from
+  2027-01-27; Monitor and improve › Policy and programs › App content ›
+  Location Permissions): `ACCESS_FINE_LOCATION` declared as core
+  functionality, not replaced by coarse location or the location button.
+  - Justification: «Alvyo ist eine Wander-App; der genaue Standort ist
+    ihre Kernfunktion. Während einer Wanderung, die der Nutzer selbst mit
+    «Wanderung starten» oder «Aufzeichnen» beginnt, zeichnet sie den
+    GPS-Track auf, sagt Abbiegungen an und warnt, wenn er den Weg verlässt,
+    auf Bergwegen, die oft nur wenige Meter neben Abgründen oder anderen
+    Wegen verlaufen. «Mein Standort» zeigt auf jeder Karte, wo er steht,
+    und teilt er seinen Live-Standort, sehen ihn die Personen, die er
+    gewählt hat. Der ungefähre Standort (bis etwa 2 km) reicht für nichts
+    davon, und der Standort-Button für einzelne Abfragen nicht, weil die
+    Position während der ganzen Wanderung laufend gebraucht wird. Planen
+    und Entdecken gehen auch ohne Standort.»
+  - The location button (transactional access) is required only for apps
+    targeting Android 17 (SDK 37); the app targets Flutter's default.
 - **Datensicherheit:** below.
 
 ### Datensicherheit

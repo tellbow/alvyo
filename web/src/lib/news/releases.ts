@@ -8,6 +8,7 @@ import { m } from '#lib/paraglide/messages.js';
  * as the release notes.
  */
 export const releases: { version: string; date: string; text: () => string }[] = [
+	{ version: '1.26.0', date: '2026-12-09', text: m.news_1_26_0 },
 	{ version: '1.25.0', date: '2026-11-23', text: m.news_1_25_0 },
 	{ version: '1.24.1', date: '2026-11-23', text: m.news_1_24_1 },
 	{ version: '1.24.0', date: '2026-11-15', text: m.news_1_24_0 },

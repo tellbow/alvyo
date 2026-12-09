@@ -1,4 +1,7 @@
 <script lang="ts">
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import X from '@lucide/svelte/icons/x';
 	import ReportButton from '#lib/community/ReportButton.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { intlLocale } from '#lib/util/locale.js';
@@ -73,7 +76,7 @@
 					type="button"
 					class="px-2 text-2xl leading-none"
 					onclick={close}
-					aria-label={m.photos_close()}>×</button
+					aria-label={m.photos_close()}>><X class="size-6" aria-hidden="true" /></button
 				>
 			</div>
 			<div class="relative flex min-h-0 flex-1 items-center justify-center px-12">
@@ -87,13 +90,14 @@
 						type="button"
 						class="absolute top-1/2 left-2 -translate-y-1/2 px-2 text-4xl"
 						onclick={() => gallery.step(-1)}
-						aria-label={m.photos_previous()}>‹</button
+						aria-label={m.photos_previous()}
+						><ChevronLeft class="size-8" aria-hidden="true" /></button
 					>
 					<button
 						type="button"
 						class="absolute top-1/2 right-2 -translate-y-1/2 px-2 text-4xl"
 						onclick={() => gallery.step(1)}
-						aria-label={m.photos_next()}>›</button
+						aria-label={m.photos_next()}><ChevronRight class="size-8" aria-hidden="true" /></button
 					>
 				{/if}
 			</div>

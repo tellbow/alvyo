@@ -15,6 +15,9 @@ paths:
 - Texts: `m.key()` from `#lib/paraglide/messages.js`; every key goes into all four
   `web/messages/*.json` (tab-indented).
 - No `{@html}`; map markers are built with `textContent`.
+- Icons from Lucide (`@lucide/svelte/icons/…`, `aria-hidden` beside a text
+  or an `aria-label`), not Unicode symbols or emoji; arrows in figures and
+  texts (`↑ 742 m`, `Sargans → Elm`) are text.
 - Unit tests: `*.spec.ts` next to the code (vitest).
 - End-to-end tests: `tests/e2e/*.e2e.ts` with `./fixtures` (they fail on any
   console error; `goto` and `reload` wait until the page is hydrated, also in

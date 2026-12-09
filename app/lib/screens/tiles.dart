@@ -54,8 +54,9 @@ class RouteTile extends StatelessWidget {
       note: r.hikedAt != null
           ? t.routesHiked(formatDate(r.hikedAt!))
           : r.doneOn != null
-          ? '✓ ${doneText(t, r.doneOn!)}'
+          ? doneText(t, r.doneOn!)
           : null,
+      noteIcon: r.hikedAt == null && r.doneOn != null ? Icons.check : null,
       tags: r.tags,
       visibility: owner == null ? r.visibility : null,
       trailing: trailing,
@@ -96,7 +97,8 @@ class JourneyTile extends StatelessWidget {
       ascentM: j.ascentM,
       stages: j.stages,
       stagesDone: j.stagesDone,
-      note: j.doneOn != null ? '✓ ${doneText(t, j.doneOn!)}' : null,
+      note: j.doneOn != null ? doneText(t, j.doneOn!) : null,
+      noteIcon: j.doneOn != null ? Icons.check : null,
       tags: j.tags,
       visibility: owner == null ? j.visibility : null,
       trailing: trailing,
@@ -121,6 +123,7 @@ class OtherTile extends StatelessWidget {
     required this.stages,
     required this.onTap,
     this.extra,
+    this.extraIcon,
     this.trailing,
     this.official,
   });
@@ -135,6 +138,7 @@ class OtherTile extends StatelessWidget {
 
   /// Shown under the numbers, e.g. when it was published.
   final String? extra;
+  final IconData? extraIcon;
   final Widget? trailing;
 
   @override
@@ -154,6 +158,7 @@ class OtherTile extends StatelessWidget {
       sacGrade: sacGrade,
       sacMax: sacMax,
       note: extra,
+      noteIcon: extraIcon,
       trailing: trailing,
       onTap: onTap,
     );

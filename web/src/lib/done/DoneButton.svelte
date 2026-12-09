@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { api } from '#lib/api/client.js';
 	import { actionButton, menuItem } from '#lib/components/actions.js';
@@ -69,7 +70,8 @@
 <MoreMenu
 	{testid}
 	left
-	label={on ? `✓ ${doneDate(on)}` : `✓ ${m.done_button()}`}
+	label={on ? doneDate(on) : m.done_button()}
+	icon={Check}
 	ariaLabel={on ? m.done_on({ date: doneDate(on) }) : m.done_button()}
 	buttonClass="{actionButton} {on ? 'border-accent bg-accent-soft font-semibold' : ''}"
 >
@@ -86,10 +88,11 @@
 		</label>
 		<button
 			type="button"
-			class="{menuItem} font-medium"
+			class="{menuItem} items-center gap-2 font-medium"
 			disabled={!day || day > today}
 			onclick={() => set(true, close)}
-			data-testid="{testid}-save">✓ {on ? m.done_again() : m.done_button()}</button
+			data-testid="{testid}-save"
+			><Check class="size-4" aria-hidden="true" />{on ? m.done_again() : m.done_button()}</button
 		>
 		{#if on && isMarked}
 			<button

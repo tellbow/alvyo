@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -45,12 +46,14 @@
 
 {#if user}
 	<button type="button" class={mainAction} onclick={copy} disabled={busy} data-testid="copy">
-		✎ {label}
+		<Pencil class="size-4" aria-hidden="true" />{label}
 	</button>
 {:else}
 	<!-- resolve() gives the path; only the query is added -->
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a href={loginHref} class={mainAction} data-testid="copy">✎ {label}</a>
+	<a href={loginHref} class={mainAction} data-testid="copy"
+		><Pencil class="size-4" aria-hidden="true" />{label}</a
+	>
 {/if}
 {#if failed}
 	<p role="alert" class="w-full text-sm text-red-700 dark:text-red-400">{m.copy_failed()}</p>

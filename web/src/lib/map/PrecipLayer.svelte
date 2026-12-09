@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
 	import { untrack } from 'svelte';
 	import type { ImageSource, Map as MapLibreMap } from 'maplibre-gl';
 	import { api, type Precip } from '#lib/api/client.js';
@@ -125,7 +127,11 @@
 				type="button"
 				class="w-6 rounded px-1 text-sm hover:bg-stone-100"
 				aria-label={playing ? m.precip_pause() : m.precip_play()}
-				onclick={() => (playing = !playing)}>{playing ? '❚❚' : '▶'}</button
+				onclick={() => (playing = !playing)}
+				>{#if playing}<Pause class="size-4" aria-hidden="true" />{:else}<Play
+						class="size-4"
+						aria-hidden="true"
+					/>{/if}</button
 			>
 			<input
 				type="range"

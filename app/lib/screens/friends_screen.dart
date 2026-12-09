@@ -9,6 +9,7 @@ import '../errors.dart';
 import '../api.dart';
 import '../avatar.dart';
 import '../l10n/app_localizations.dart';
+import 'details.dart';
 import 'item_card.dart';
 import 'tab_header.dart';
 import 'tiles.dart';
@@ -82,7 +83,7 @@ class _FriendButtonState extends State<FriendButton> {
           ),
         ],
         _ => [
-          Text('✓ ${t.friendFriends}'),
+          IconLine(Icons.check, t.friendFriends),
           TextButton(
             key: const Key('friend-remove'),
             onPressed: _busy ? null : () => _off(t.friendRemoveConfirm(widget.username), t.friendRemove),

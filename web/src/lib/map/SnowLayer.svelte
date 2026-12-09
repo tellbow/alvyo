@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ChevronUp from '@lucide/svelte/icons/chevron-up';
+	import Info from '@lucide/svelte/icons/info';
 	import type { Map as MapLibreMap } from 'maplibre-gl';
 	import { api, type Snow } from '#lib/api/client.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -99,7 +101,11 @@
 				aria-label={open ? m.snow_less() : m.snow_more()}
 				title={open ? m.snow_less() : m.snow_more()}
 				data-testid="snow-more"
-				onclick={() => (open = !open)}>{open ? '▴' : 'ⓘ'}</button
+				onclick={() => (open = !open)}
+				>{#if open}<ChevronUp class="size-4" aria-hidden="true" />{:else}<Info
+						class="size-4"
+						aria-hidden="true"
+					/>{/if}</button
 			>
 		</div>
 		<!-- Each colour with its name: 15, 50 and 90 % snow. -->

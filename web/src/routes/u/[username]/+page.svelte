@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import { resolve } from '$app/paths';
@@ -186,12 +187,17 @@
 
 	{#snippet byline(owner: string, doneOn: string | undefined)}
 		{@const line = [
-			doneOn ? `✓ ${m.done_on({ date: doneDate(doneOn) })}` : '',
+			doneOn ? m.done_on({ date: doneDate(doneOn) }) : '',
 			owner !== profile.username ? m.collection_add_shared({ owner }) : ''
 		]
 			.filter(Boolean)
 			.join(' · ')}
-		{#if line}<div class="mt-1 text-xs text-stone-500" data-testid="byline">{line}</div>{/if}
+		{#if line}<div class="mt-1 text-xs text-stone-500" data-testid="byline">
+				{#if doneOn}<Check
+						class="mr-1 inline size-3.5 align-[-0.15em]"
+						aria-hidden="true"
+					/>{/if}{line}
+			</div>{/if}
 	{/snippet}
 
 	{#if tabs.length}

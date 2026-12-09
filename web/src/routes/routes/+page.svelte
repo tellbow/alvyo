@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import { primaryButtonSmall } from '#lib/components/actions.js';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -91,8 +92,12 @@
 									>{m.routes_hiked({ date: hikeDate(r.hike.at) })}</span
 								>
 							{:else if r.done_on}
-								<span class="text-xs text-stone-500" data-testid="done-on"
-									>✓ {m.done_on({ date: doneDate(r.done_on) })}</span
+								<span
+									class="inline-flex items-center gap-1 text-xs text-stone-500"
+									data-testid="done-on"
+									><Check class="size-3.5" aria-hidden="true" />{m.done_on({
+										date: doneDate(r.done_on)
+									})}</span
 								>
 							{/if}
 							<TagChips tags={r.tags} href={byTag} />

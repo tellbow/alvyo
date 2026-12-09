@@ -596,7 +596,7 @@ void main() {
     await tester.tap(find.text('OK')); // today
     await settle();
     expect(sent.single, startsWith('PUT {"done_on":"'));
-    expect(find.text('✓ Gewandert am 01.10.2026'), findsOneWidget);
+    expect(find.text('Gewandert am 01.10.2026'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('item-menu')));
     await settle();

@@ -17,6 +17,9 @@ paths:
 - `dart format` with page width 120, flutter_lints.
 - Texts in `lib/l10n/app_*.arb` (`app_de.arb` is the template and holds the
   placeholders); run `flutter gen-l10n`; the generated files are committed.
+- Icons are Material icons (`Icons.…`; `IconLine` in `screens/details.dart`
+  for an icon before a short text), not Unicode symbols or emoji; arrows in
+  figures and texts (`↑ 742 m`, `Sargans → Elm`) are text.
 - After an `await`, check `mounted` before `setState` or using the context.
 - Files: offline maps and saved journeys in `PackStore` (`lib/offline/`),
   written to a temporary file and renamed. A recording is an append-only

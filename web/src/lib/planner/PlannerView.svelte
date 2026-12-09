@@ -1,4 +1,7 @@
 <script lang="ts">
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import X from '@lucide/svelte/icons/x';
 	import { fromAction } from 'svelte/attachments';
 	import Tip from '#lib/components/Tip.svelte';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.js';
@@ -332,7 +335,8 @@
 										class="icon-button"
 										aria-label={m.plan_point_action({ point, action: m.plan_point_up() })}
 										disabled={!hydrated.value || i === 0}
-										onclick={() => planner.reorder(i, i - 1)}>↑</button
+										onclick={() => planner.reorder(i, i - 1)}
+										>><ArrowUp class="size-4" aria-hidden="true" /></button
 									>
 								</Tip>
 								<Tip text={m.plan_point_down()}>
@@ -341,7 +345,8 @@
 										class="icon-button"
 										aria-label={m.plan_point_action({ point, action: m.plan_point_down() })}
 										disabled={!hydrated.value || i === planner.anchors.length - 1}
-										onclick={() => planner.reorder(i, i + 1)}>↓</button
+										onclick={() => planner.reorder(i, i + 1)}
+										>><ArrowDown class="size-4" aria-hidden="true" /></button
 									>
 								</Tip>
 								<Tip text={m.plan_point_remove()}>
@@ -350,7 +355,8 @@
 										class="icon-button"
 										aria-label={m.plan_point_action({ point, action: m.plan_point_remove() })}
 										disabled={!hydrated.value}
-										onclick={() => planner.remove(a.id)}>×</button
+										onclick={() => planner.remove(a.id)}
+										>><X class="size-4" aria-hidden="true" /></button
 									>
 								</Tip>
 							</li>

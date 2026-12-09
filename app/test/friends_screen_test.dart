@@ -107,7 +107,7 @@ void main() {
     await tester.tap(find.byKey(const Key('friend-accept')));
     await tester.pumpAndSettle();
     expect(find.text('Anfragen an dich'), findsNothing, reason: 'the lists load anew');
-    expect(find.text('✓ Befreundet'), findsOneWidget);
+    expect(find.text('Befreundet'), findsOneWidget);
 
     // Ending the friendship asks first.
     const end = 'DELETE /api/v1/users/anna/friend';

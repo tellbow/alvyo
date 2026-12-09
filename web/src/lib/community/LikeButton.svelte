@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Heart from '@lucide/svelte/icons/heart';
 	import type { Me } from '#lib/api/client.js';
 	import { actionButton } from '#lib/components/actions.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -16,5 +17,9 @@
 	disabled={!user || !community.social || community.busy}
 	title={user ? undefined : m.community_login_to_like()}
 	onclick={() => community.like()}
-	data-testid={testid}>{community.social?.liked ? '♥' : '♡'} {m.route_like()}</button
+	data-testid={testid}
+	><Heart
+		class="size-4 {community.social?.liked ? 'fill-current' : ''}"
+		aria-hidden="true"
+	/>{m.route_like()}</button
 >

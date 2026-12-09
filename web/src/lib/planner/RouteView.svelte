@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { cantonName } from '#lib/cantons.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
@@ -343,7 +345,7 @@
 				<div class="flex flex-wrap gap-2 text-sm">
 					{#if route.can_edit}
 						<a href={resolve('/plan/[id]', { id: route.id })} class={mainAction}>
-							✎ {m.route_edit()}
+							<Pencil class="size-4" aria-hidden="true" />{m.route_edit()}
 						</a>
 					{:else if !route.hike && route.legs.length > 0}
 						<!-- Someone else's planned route: one's own copy to change. -->
@@ -391,7 +393,10 @@
 					class="flex gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm dark:border-amber-800 dark:bg-amber-950/40"
 					data-testid="off-trail"
 				>
-					<span aria-hidden="true">⚠️</span>
+					<TriangleAlert
+						class="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400"
+						aria-hidden="true"
+					/>
 					<p>
 						<span class="font-semibold">{m.off_trail_title()}</span><br />
 						<span class="text-xs text-stone-600"

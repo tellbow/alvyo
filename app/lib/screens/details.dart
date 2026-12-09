@@ -188,6 +188,27 @@ String? shareUrl(
   };
 }
 
+/// A short line after an icon in the text's colour, e.g. ✓ hiked when.
+class IconLine extends StatelessWidget {
+  const IconLine(this.icon, this.text, {super.key, this.style});
+  final IconData icon;
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = DefaultTextStyle.of(context).style.merge(style);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: (s.fontSize ?? 14) + 2, color: s.color),
+        const SizedBox(width: 4),
+        Flexible(child: Text(text, style: style)),
+      ],
+    );
+  }
+}
+
 /// «von @user», opening the profile when it is someone else's public item.
 class OwnerLine extends StatelessWidget {
   const OwnerLine({super.key, required this.api, required this.owner, required this.open});
@@ -260,8 +281,12 @@ class OfficialLine extends StatelessWidget {
                 style: muted,
                 children: [
                   TextSpan(
-                    text: '${t.officialLink} ↗',
+                    text: '${t.officialLink} ',
                     style: TextStyle(color: theme.colorScheme.primary),
+                  ),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Icon(Icons.open_in_new, size: 14, color: theme.colorScheme.primary),
                   ),
                 ],
               ),

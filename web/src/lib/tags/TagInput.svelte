@@ -1,4 +1,5 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import { api } from '#lib/api/client.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { addTag, MAX_TAG_LENGTH, MAX_TAGS, sameTag } from './tags';
@@ -60,7 +61,8 @@
 				type="button"
 				class="rounded-full px-1 hover:bg-stone-200"
 				aria-label={m.tags_remove({ tag: t })}
-				onclick={() => set(tags.filter((x) => x !== t))}>×</button
+				onclick={() => set(tags.filter((x) => x !== t))}
+				>><X class="size-3" aria-hidden="true" /></button
 			>
 		</span>
 	{/each}

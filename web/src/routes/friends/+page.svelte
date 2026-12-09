@@ -1,4 +1,5 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import Tip from '#lib/components/Tip.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import { resolve } from '$app/paths';
@@ -87,7 +88,7 @@
 							class="-m-1 rounded-full p-1 text-stone-500 hover:bg-muted hover:text-foreground"
 							aria-label={m.friends_dismiss()}
 							onclick={() => dismiss(f.username)}
-							data-testid="dismiss">✕</button
+							data-testid="dismiss">><X class="size-4" aria-hidden="true" /></button
 						>
 					</Tip>
 				{/if}

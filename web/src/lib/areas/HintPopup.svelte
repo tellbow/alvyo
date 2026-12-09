@@ -1,4 +1,5 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import type { Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -55,7 +56,7 @@
 				type="button"
 				class="-mt-1 px-2 text-2xl leading-none"
 				onclick={() => dialog?.close()}
-				aria-label={m.place_close()}>×</button
+				aria-label={m.place_close()}>><X class="size-6" aria-hidden="true" /></button
 			>
 		</div>
 		{@render children(() => dialog?.close())}

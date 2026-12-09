@@ -471,9 +471,10 @@ class _JourneyScreenState extends State<JourneyScreen> with ReportsPlace<Journey
                           :final marked,
                         )) ...[
                           const SizedBox(height: 4),
-                          Text(
+                          IconLine(
                             key: const Key('done-on'),
-                            '✓ ${doneText(t, on)}${marked ? '' : ' · ${t.doneByStages}'}',
+                            Icons.check,
+                            '${doneText(t, on)}${marked ? '' : ' · ${t.doneByStages}'}',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],

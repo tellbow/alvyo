@@ -28,12 +28,12 @@ test('what I hiked: on a map, by year, a route hiked again counts again', async 
 	await page.getByTestId('done').click();
 	await page.getByTestId('done-day').fill('2025-08-01');
 	await page.getByTestId('done-save').click();
-	await expect(page.getByTestId('done')).toHaveText('✓ 1.8.2025');
+	await expect(page.getByTestId('done')).toHaveText('1.8.2025');
 	await page.getByTestId('done').click();
 	await page.getByTestId('done-day').fill('2026-08-01');
-	await expect(page.getByTestId('done-save')).toHaveText('✓ Nochmals gewandert');
+	await expect(page.getByTestId('done-save')).toHaveText('Nochmals gewandert');
 	await page.getByTestId('done-save').click();
-	await expect(page.getByTestId('done')).toHaveText('✓ 1.8.2026');
+	await expect(page.getByTestId('done')).toHaveText('1.8.2026');
 
 	await page.goto('/routes');
 	await page.getByRole('link', { name: 'Meine Wanderungen' }).click();

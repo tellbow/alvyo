@@ -132,7 +132,7 @@ void main() {
       await settle();
       if (official) {
         expect(find.byKey(const Key('official')), findsOneWidget);
-        expect(find.text('Lokale Route 104 · auf SchweizMobil ↗', findRichText: true), findsOneWidget);
+        expect(find.textContaining('Lokale Route 104 · auf SchweizMobil ', findRichText: true), findsOneWidget);
         expect(find.text('Offizielle Route von Wanderland Schweiz – Daten: ASTRA und SchweizMobil'), findsOneWidget);
         expect(find.byKey(const Key('owner')), findsNothing);
       } else {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import type { ProtectedArea } from '#lib/api/client.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
@@ -100,7 +101,11 @@
 									href={a.link}
 									target="_blank"
 									rel="noopener noreferrer nofollow"
-									class="text-accent-ink underline">{m.areas_more()} ↗</a
+									class="text-accent-ink underline"
+									>{m.areas_more()}<ExternalLink
+										class="ml-0.5 inline size-3.5 align-[-0.15em]"
+										aria-hidden="true"
+									/></a
 								>
 								<!-- eslint-enable svelte/no-navigation-without-resolve -->
 							{/if}

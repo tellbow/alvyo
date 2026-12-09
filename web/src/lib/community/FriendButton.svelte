@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { api } from '#lib/api/client.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -80,7 +81,9 @@
 			>{m.friend_decline()}</button
 		>
 	{:else}
-		<span class="text-stone-600">✓ {m.friend_friends()}</span>
+		<span class="inline-flex items-center gap-1 text-stone-600"
+			><Check class="size-4" aria-hidden="true" />{m.friend_friends()}</span
+		>
 		<button
 			type="button"
 			class={quiet}

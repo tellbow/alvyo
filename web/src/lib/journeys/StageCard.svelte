@@ -1,4 +1,7 @@
 <script lang="ts">
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import { fromAction } from 'svelte/attachments';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.js';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
@@ -331,14 +334,14 @@
 				class="icon-button"
 				disabled={i === 0}
 				onclick={() => onmove(-1)}
-				aria-label={m.journey_move_up()}>↑</button
+				aria-label={m.journey_move_up()}>><ArrowUp class="size-4" aria-hidden="true" /></button
 			>
 			<button
 				type="button"
 				class="icon-button"
 				disabled={i === count - 1}
 				onclick={() => onmove(1)}
-				aria-label={m.journey_move_down()}>↓</button
+				aria-label={m.journey_move_down()}>><ArrowDown class="size-4" aria-hidden="true" /></button
 			>
 			<button
 				type="button"
@@ -367,7 +370,9 @@
 			<!-- eslint-disable svelte/no-navigation-without-resolve -->
 			<a
 				href="{resolve('/routes/[id]', { id: s.route.id })}{q}"
-				class="text-xs text-accent-ink underline">→</a
+				class="inline-flex align-middle text-accent-ink"
+				aria-label={m.journey_stage({ n: i + 1 })}
+				><ArrowRight class="size-4" aria-hidden="true" /></a
 			>
 			<a
 				href="{resolve('/journeys/[id]/stages/[stage]/sheet', { id: journeyId, stage: s.id })}{q}"

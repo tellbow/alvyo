@@ -1,4 +1,5 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { fromAction } from 'svelte/attachments';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.js';
@@ -129,7 +130,7 @@
 						type="button"
 						class="text-xs text-stone-500 underline"
 						onclick={() => (removing = g.id)}
-						aria-label={m.share_remove()}>✕</button
+						aria-label={m.share_remove()}>><X class="size-4" aria-hidden="true" /></button
 					>
 					<ConfirmDialog
 						bind:open={() => removing === g.id, (v) => (removing = v ? g.id : undefined)}

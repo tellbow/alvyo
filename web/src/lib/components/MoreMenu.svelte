@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { tick, type Snippet } from 'svelte';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import type { LucideProps } from '@lucide/svelte';
+	import { tick, type Component, type Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { Hydrated } from '#lib/util/hydrated.svelte.js';
 	import { actionButton } from './actions';
@@ -10,7 +12,8 @@
 	// its right one where the row leaves no room).
 	let {
 		testid,
-		label = '⋯',
+		label,
+		icon,
 		ariaLabel = m.route_more(),
 		buttonClass = actionButton,
 		left = false,
@@ -19,6 +22,8 @@
 	}: {
 		testid: string;
 		label?: string;
+		/** Before the label; without either, «⋯». */
+		icon?: Component<LucideProps>;
 		ariaLabel?: string;
 		buttonClass?: string;
 		left?: boolean;
@@ -74,7 +79,11 @@
 		aria-controls="{testid}-items"
 		disabled={!hydrated.value}
 		onclick={toggle}
-		data-testid={testid}>{label}</button
+		data-testid={testid}
+		>{#if icon || !label}{@const Icon = icon ?? Ellipsis}<Icon
+				class="size-4"
+				aria-hidden="true"
+			/>{/if}{label}</button
 	>
 	<div
 		bind:this={items}

@@ -54,7 +54,7 @@ test('a profile: hikes for friends, planned or hiked, collections', async ({ pag
 	await expect(routes).toContainText('Carls Gipfel');
 	await expect(routes).not.toContainText('Geheim');
 	await expect(routes.getByTestId('byline')).toHaveText(
-		`✓ Gewandert am 1.8.2026 · von ${people.carl}`
+		`Gewandert am 1.8.2026 · von ${people.carl}`
 	);
 	await expect(bea.getByTestId('profile-counts')).toContainText('Gewandert');
 	await bea.screenshot({ path: 'test-results/profile-friend.png', fullPage: true });

@@ -26,7 +26,7 @@ test('mark a route as hiked; the list and the map tell planned from hiked', asyn
 	await page.getByTestId('done').click();
 	await page.getByTestId('done-day').fill('2026-08-01');
 	await page.getByTestId('done-save').click();
-	await expect(page.getByTestId('done')).toHaveText('✓ 1.8.2026');
+	await expect(page.getByTestId('done')).toHaveText('1.8.2026');
 	// Opened again, the popover stays inside the panel, also when the button
 	// sits near the row's right end (feedback issue 57): on a phone here.
 	await page.setViewportSize({ width: 440, height: 900 });
@@ -38,7 +38,7 @@ test('mark a route as hiked; the list and the map tell planned from hiked', asyn
 
 	await page.goto('/routes');
 	const list = page.getByTestId('route-list');
-	await expect(list.getByTestId('done-on')).toHaveText('✓ Gewandert am 1.8.2026');
+	await expect(list.getByTestId('done-on')).toHaveText('Gewandert am 1.8.2026');
 	await page.getByTestId('done-filter').getByRole('link', { name: 'Geplant' }).click();
 	await expect(page).toHaveURL(/\?done=planned$/);
 	await expect(list).toContainText('Noch geplant');
@@ -66,5 +66,5 @@ test('mark a route as hiked; the list and the map tell planned from hiked', asyn
 	await page.getByTestId('done').click();
 	await page.getByTestId('done-remove').click();
 	await page.getByTestId('done-remove-confirm').click();
-	await expect(page.getByTestId('done')).toHaveText('✓ Gewandert');
+	await expect(page.getByTestId('done')).toHaveText('Gewandert');
 });

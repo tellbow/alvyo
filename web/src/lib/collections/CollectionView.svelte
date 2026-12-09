@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import { fromAction } from 'svelte/attachments';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.js';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
@@ -297,7 +299,8 @@
 										disabled={i === 0}
 										aria-label={m.journey_move_up()}
 										onclick={() =>
-											patchItem(it, { position: collection.item_list[i - 1].position })}>↑</button
+											patchItem(it, { position: collection.item_list[i - 1].position })}
+										>><ArrowUp class="size-4" aria-hidden="true" /></button
 									>
 									<button
 										type="button"
@@ -305,7 +308,8 @@
 										disabled={i === collection.item_list.length - 1}
 										aria-label={m.journey_move_down()}
 										onclick={() =>
-											patchItem(it, { position: collection.item_list[i + 1].position })}>↓</button
+											patchItem(it, { position: collection.item_list[i + 1].position })}
+										>><ArrowDown class="size-4" aria-hidden="true" /></button
 									>
 									<button
 										type="button"

@@ -35,8 +35,8 @@ test('like, comment and follow; the owner hears about it by e-mail', async ({ pa
 	const social = fanPage.getByTestId('social');
 	// «Merken» at the top and the count with the comments are the same like.
 	await fanPage.getByTestId('route-like').click();
-	await expect(fanPage.getByTestId('route-like')).toHaveText('♥ Merken');
-	await expect(social.getByTestId('like')).toHaveText('♥ 1 Mal gemerkt');
+	await expect(fanPage.getByTestId('route-like')).toHaveText('Merken');
+	await expect(social.getByTestId('like')).toHaveText('1 Mal gemerkt');
 	await social.getByLabel('Kommentar schreiben …').fill('Wunderbare Aussicht!');
 	await social.getByRole('button', { name: 'Kommentieren' }).click();
 	await expect(social.getByTestId('comment')).toContainText('Wunderbare Aussicht!');

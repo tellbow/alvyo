@@ -340,7 +340,7 @@ void main() {
     expect(find.text('Via Alpina'), findsNothing);
     await tester.scrollUntilVisible(find.text('Säntis'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('bossm8', findRichText: true), findsOneWidget);
-    expect(find.textContaining('✓'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget);
     // Only the hiked.
     await tester.tap(find.descendant(of: find.byKey(const Key('done-filter')), matching: find.text('Gewandert')));
     await _settle(tester);

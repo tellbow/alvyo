@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../format.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import 'details.dart';
 import 'item_card.dart';
 import 'tag_chips.dart';
 
@@ -24,6 +25,7 @@ class TourCard extends StatelessWidget {
     this.stages = 0,
     this.stagesDone,
     this.note,
+    this.noteIcon,
     this.tags = const [],
     this.trailing,
     this.visibility,
@@ -47,6 +49,9 @@ class TourCard extends StatelessWidget {
 
   /// A line under the figures: hiked when, a collection's note.
   final String? note;
+
+  /// Before [note], e.g. a check for hiked.
+  final IconData? noteIcon;
   final List<String> tags;
   final Widget? trailing;
   final VoidCallback onTap;
@@ -104,7 +109,10 @@ class TourCard extends StatelessWidget {
                         Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                         Text(figures, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                         if (visibility case final v?) VisibilityBadge(v),
-                        if (note case final n?) Text(n, style: theme.textTheme.bodySmall),
+                        if (note case final n?)
+                          noteIcon == null
+                              ? Text(n, style: theme.textTheme.bodySmall)
+                              : IconLine(noteIcon!, n, style: theme.textTheme.bodySmall),
                         if (stagesDone case final done? when stages > 0) ...[
                           const SizedBox(height: 4),
                           StageBar(done: done, total: stages),

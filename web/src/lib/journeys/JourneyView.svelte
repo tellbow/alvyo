@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { fromAction } from 'svelte/attachments';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.js';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
@@ -636,7 +637,11 @@
 										target="_blank"
 										rel="noopener noreferrer"
 										class="mt-1 block underline"
-										data-testid="sbb-transfer">{m.sbb_transfer()} ↗</a
+										data-testid="sbb-transfer"
+										>{m.sbb_transfer()}<ExternalLink
+											class="ml-0.5 inline size-3.5 align-[-0.15em]"
+											aria-hidden="true"
+										/></a
 									>
 									<!-- eslint-enable svelte/no-navigation-without-resolve -->
 								{/if}

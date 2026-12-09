@@ -471,9 +471,10 @@ class _RouteScreenState extends State<RouteScreen> with ReportsPlace<RouteScreen
           CommentsCount(count: n, onTap: () => setState(() => _tab = _Tab.comments)),
         if ((_done ?? (doneOn: r.doneOn, marked: r.doneMarked)) case (doneOn: final on?, :final marked)) ...[
           const SizedBox(height: 4),
-          Text(
+          IconLine(
             key: const Key('done-on'),
-            '✓ ${doneText(t, on)}${marked ? '' : ' · ${t.doneByHike}'}',
+            Icons.check,
+            '${doneText(t, on)}${marked ? '' : ' · ${t.doneByHike}'}',
             style: theme.textTheme.bodySmall,
           ),
         ],

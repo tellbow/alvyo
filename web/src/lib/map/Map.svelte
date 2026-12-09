@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import X from '@lucide/svelte/icons/x';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import { mount, onMount } from 'svelte';
 	import type {
 		GeoJSONSource,
 		Map as MapLibreMap,
@@ -372,11 +374,11 @@
 		box.append(el('p', 'font-medium', title), el('p', 'text-[#56645c]', detail));
 		const href = webLink(p.website);
 		if (href) {
-			const a = el(
-				'a',
-				'text-[#b4531d] underline',
-				`${msg.map_place_website()} ↗`
-			) as HTMLAnchorElement;
+			const a = el('a', 'text-[#b4531d] underline', msg.map_place_website()) as HTMLAnchorElement;
+			mount(ExternalLink, {
+				target: a,
+				props: { class: 'ml-0.5 inline size-3.5 align-[-0.15em]', 'aria-hidden': 'true' }
+			});
 			a.href = href;
 			a.target = '_blank';
 			a.rel = 'noopener noreferrer nofollow';
@@ -442,7 +444,7 @@
 				type="button"
 				class="w-6 rounded px-1 text-sm hover:bg-stone-100"
 				aria-label={msg.map_ui_close()}
-				onclick={() => (baseUnavailable = false)}>×</button
+				onclick={() => (baseUnavailable = false)}>><X class="size-4" aria-hidden="true" /></button
 			>
 		</div>
 	{/if}

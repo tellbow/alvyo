@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Heart from '@lucide/svelte/icons/heart';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import { primaryButtonSmall } from '#lib/components/actions.js';
@@ -186,7 +187,10 @@
 				onclick={() => community.like()}
 				data-testid="like"
 			>
-				{social.liked ? '♥' : '♡'}
+				<Heart
+					class="inline size-3.5 align-[-0.15em] {social.liked ? 'fill-current' : ''}"
+					aria-hidden="true"
+				/>
 				{m.community_likes({ n: social.likes })}
 			</button>
 			<span class="text-stone-600">{m.community_comments({ n: social.comments.length })}</span>

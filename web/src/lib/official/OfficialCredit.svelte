@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import type { Official } from '#lib/api/client.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
@@ -17,7 +18,11 @@
 		href={schweizMobilUrl(official.number, getLocale())}
 		target="_blank"
 		rel="noopener noreferrer"
-		class="text-accent-ink hover:underline">{m.official_link()} ↗</a
+		class="text-accent-ink hover:underline"
+		>{m.official_link()}<ExternalLink
+			class="ml-0.5 inline size-3.5 align-[-0.15em]"
+			aria-hidden="true"
+		/></a
 	>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 </p>

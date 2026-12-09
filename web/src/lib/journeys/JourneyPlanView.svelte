@@ -1,4 +1,8 @@
 <script lang="ts">
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import X from '@lucide/svelte/icons/x';
 	import Tip from '#lib/components/Tip.svelte';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.js';
 	import { primaryButtonSmall } from '#lib/components/actions.js';
@@ -375,7 +379,8 @@
 										action: m.plan_point_up()
 									})}
 									disabled={i === 0}
-									onclick={() => movePoint(i, i - 1)}>↑</button
+									onclick={() => movePoint(i, i - 1)}
+									>><ArrowUp class="size-4" aria-hidden="true" /></button
 								>
 							</Tip>
 							<Tip text={m.plan_point_down()}>
@@ -387,7 +392,8 @@
 										action: m.plan_point_down()
 									})}
 									disabled={i === points.length - 1}
-									onclick={() => movePoint(i, i + 1)}>↓</button
+									onclick={() => movePoint(i, i + 1)}
+									>><ArrowDown class="size-4" aria-hidden="true" /></button
 								>
 							</Tip>
 							<Tip text={m.plan_point_remove()}>
@@ -398,7 +404,7 @@
 										point: p.name ?? m.plan_point_map(),
 										action: m.plan_point_remove()
 									})}
-									onclick={() => removePoint(i)}>×</button
+									onclick={() => removePoint(i)}>><X class="size-4" aria-hidden="true" /></button
 								>
 							</Tip>
 						</li>
@@ -602,7 +608,11 @@
 									href={st.end_place.website}
 									target="_blank"
 									rel="noopener noreferrer nofollow"
-									class="text-accent-ink underline">{m.jplan_website()} ↗</a
+									class="text-accent-ink underline"
+									>{m.jplan_website()}<ExternalLink
+										class="ml-0.5 inline size-3.5 align-[-0.15em]"
+										aria-hidden="true"
+									/></a
 								>
 								<!-- eslint-enable svelte/no-navigation-without-resolve -->
 							{/if}

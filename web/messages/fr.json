@@ -793,6 +793,8 @@
 	"leg_alpine_use": "Planifier ce tronçon en alpin",
 	"leg_alpine_used": "Planifié avec « Randonnée alpine ».",
 	"leg_alpine_undo": "Revenir à la randonnée",
+	"leg_alpine_only": "Pas de chemin jusqu'à T3 entre ces points, seulement un pour la « Randonnée alpine ».",
+	"leg_alpine_only_grade": "Pas de chemin jusqu'à T3 entre ces points, seulement un passant par du {grade} (« Randonnée alpine »).",
 	"bug_open": "Signaler un bug",
 	"bug_title": "Signaler un bug",
 	"bug_what": "Que s’est-il passé ? À quoi t’attendais-tu ?",

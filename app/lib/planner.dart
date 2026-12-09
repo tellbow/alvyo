@@ -16,10 +16,13 @@ class PlanPoint {
 
 /// A leg between two consecutive points: computing, computed, or failed with
 /// the HTTP status ([error] 0 without an answer; 422: no path).
+/// [alpineGrade]: no path with «Wandern», but one with «Alpinwandern» over
+/// this SAC grade.
 class LegSlot {
-  LegSlot._({this.leg, this.error});
+  LegSlot._({this.leg, this.error, this.alpineGrade});
   final Leg? leg;
   final int? error;
+  final int? alpineGrade;
   bool get loading => leg == null && error == null;
 }
 
@@ -261,7 +264,7 @@ class RoutePlanner extends ChangeNotifier {
             ),
           );
         } on ApiException catch (e) {
-          done = LegSlot._(error: e.status);
+          done = LegSlot._(error: e.status, alpineGrade: e.alpineGrade);
         } on Object {
           done = LegSlot._(error: 0);
         }

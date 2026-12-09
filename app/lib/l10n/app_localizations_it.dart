@@ -1547,6 +1547,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerAlpineUndo => 'Torna all\'escursione';
 
   @override
+  String get plannerAlpineOnly => 'Nessun sentiero fino a T3 tra questi punti, solo uno per l\'«Escursionismo alpino».';
+
+  @override
+  String plannerAlpineOnlyGrade(String grade) {
+    return 'Nessun sentiero fino a T3 tra questi punti, solo uno su $grade («Escursionismo alpino»).';
+  }
+
+  @override
   String get noticesTitle => 'Chiusure e tiri';
 
   @override

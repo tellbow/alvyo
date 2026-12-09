@@ -44,6 +44,15 @@ class ApiException implements Exception {
     return null;
   }
 
+  /// From a leg refused with «Wandern»: the SAC grade of the way with
+  /// «Alpinwandern» (0 unknown); null when there is none.
+  int? get alpineGrade {
+    for (final e in errors) {
+      if (e['message'] == 'alpine only') return (e['value'] as num?)?.toInt() ?? 0;
+    }
+    return null;
+  }
+
   @override
   String toString() => 'ApiException($status): $message';
 }

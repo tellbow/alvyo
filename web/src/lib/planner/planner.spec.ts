@@ -102,6 +102,24 @@ describe('Planner', () => {
 		expect(p.content().anchors.some((a) => a.alpine)).toBe(false);
 	});
 
+	it('keeps the grade of a leg only alpine has a way for, and plans it alpine on request', async () => {
+		const p = new Planner(async (req) => {
+			if (req.profile === 'hike') throw new LegError(422, 4);
+			return fakeLeg([
+				[req.from.lon, req.from.lat, 500],
+				[req.to.lon, req.to.lat, 600]
+			]);
+		});
+		p.add(8.0, 46.0);
+		p.add(8.1, 46.0);
+		await p.idle();
+		expect(p.legs[0]).toMatchObject({ state: 'error', status: 422, alpineGrade: 4 });
+
+		p.setAlpine(0, true);
+		await p.idle();
+		expect(p.legs[0].state).toBe('ok');
+	});
+
 	it('reports failed legs and recovers when the anchor moves', async () => {
 		const { planner: p } = setup((req) => req.to.lon > 9);
 		p.add(8.0, 46.0);

@@ -1549,6 +1549,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerAlpineUndo => 'Wieder als Wanderung';
 
   @override
+  String get plannerAlpineOnly => 'Zwischen diesen Punkten gibt es keinen Weg bis T3, nur einen für «Alpinwandern».';
+
+  @override
+  String plannerAlpineOnlyGrade(String grade) {
+    return 'Zwischen diesen Punkten gibt es keinen Weg bis T3, nur einen über $grade («Alpinwandern»).';
+  }
+
+  @override
   String get noticesTitle => 'Sperrungen und Schiessen';
 
   @override

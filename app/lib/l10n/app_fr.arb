@@ -462,6 +462,8 @@
   "plannerAlpineUse": "Planifier ce tronçon en alpin",
   "plannerAlpineUsed": "Planifié avec « Randonnée alpine ».",
   "plannerAlpineUndo": "Revenir à la randonnée",
+  "plannerAlpineOnly": "Pas de chemin jusqu'à T3 entre ces points, seulement un pour la « Randonnée alpine ».",
+  "plannerAlpineOnlyGrade": "Pas de chemin jusqu'à T3 entre ces points, seulement un passant par du {grade} (« Randonnée alpine »).",
   "noticesTitle": "Fermetures et tirs",
   "noticesClosure": "chemin fermé",
   "noticesShooting": "tirs de l'armée",

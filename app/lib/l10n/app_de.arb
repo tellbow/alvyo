@@ -932,6 +932,19 @@
   "plannerAlpineUse": "Diesen Abschnitt alpin planen",
   "plannerAlpineUsed": "Mit «Alpinwandern» geplant.",
   "plannerAlpineUndo": "Wieder als Wanderung",
+  "plannerAlpineOnly": "Zwischen diesen Punkten gibt es keinen Weg bis T3, nur einen für «Alpinwandern».",
+  "plannerAlpineOnlyGrade": "Zwischen diesen Punkten gibt es keinen Weg bis T3, nur einen über {grade} («Alpinwandern»).",
+  "@plannerAlpineOnly": {
+    "description": "A leg has no way with the hiking profile (up to T3), but one with the alpine profile."
+  },
+  "@plannerAlpineOnlyGrade": {
+    "description": "As plannerAlpineOnly; {grade} is an SAC grade such as T4.",
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
   "noticesTitle": "Sperrungen und Schiessen",
   "noticesClosure": "Wanderweg gesperrt",
   "noticesShooting": "Schiessen der Armee",

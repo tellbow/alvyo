@@ -793,6 +793,8 @@
 	"leg_alpine_use": "Diesen Abschnitt alpin planen",
 	"leg_alpine_used": "Mit «Alpinwandern» geplant.",
 	"leg_alpine_undo": "Wieder als Wanderung",
+	"leg_alpine_only": "Zwischen diesen Punkten gibt es keinen Weg bis T3, nur einen für «Alpinwandern».",
+	"leg_alpine_only_grade": "Zwischen diesen Punkten gibt es keinen Weg bis T3, nur einen über {grade} («Alpinwandern»).",
 	"bug_open": "Fehler melden",
 	"bug_title": "Fehler melden",
 	"bug_what": "Was ist passiert? Was hast du erwartet?",

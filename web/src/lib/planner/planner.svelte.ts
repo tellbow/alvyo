@@ -28,9 +28,15 @@ export type LegRequest = {
 	through?: LonLat;
 };
 
-/** Why a leg failed, by HTTP status (see messages in the UI). */
+/**
+ * Why a leg failed, by HTTP status (see messages in the UI); alpineGrade:
+ * no way with «Wandern», but with «Alpinwandern» over this SAC grade.
+ */
 export class LegError extends Error {
-	constructor(public status: number) {
+	constructor(
+		public status: number,
+		public alpineGrade?: number
+	) {
 		super(`leg failed with status ${status}`);
 	}
 }
@@ -38,7 +44,7 @@ export class LegError extends Error {
 export type LegSlot =
 	| { key: string; state: 'loading' }
 	| { key: string; state: 'ok'; leg: Leg }
-	| { key: string; state: 'error'; status: number };
+	| { key: string; state: 'error'; status: number; alpineGrade?: number };
 
 export type FetchLeg = (req: LegRequest) => Promise<Leg>;
 
@@ -390,7 +396,8 @@ export class Planner {
 					this.#cache.set(key, {
 						key,
 						state: 'error',
-						status: err instanceof LegError ? err.status : 0
+						status: err instanceof LegError ? err.status : 0,
+						alpineGrade: err instanceof LegError ? err.alpineGrade : undefined
 					});
 				}
 			);

@@ -462,6 +462,8 @@
   "plannerAlpineUse": "Pianifica questo tratto come alpino",
   "plannerAlpineUsed": "Pianificato con «Escursionismo alpino».",
   "plannerAlpineUndo": "Torna all'escursione",
+  "plannerAlpineOnly": "Nessun sentiero fino a T3 tra questi punti, solo uno per l'«Escursionismo alpino».",
+  "plannerAlpineOnlyGrade": "Nessun sentiero fino a T3 tra questi punti, solo uno su {grade} («Escursionismo alpino»).",
   "noticesTitle": "Chiusure e tiri",
   "noticesClosure": "sentiero chiuso",
   "noticesShooting": "tiri dell'esercito",

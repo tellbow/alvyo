@@ -2867,6 +2867,18 @@ abstract class AppLocalizations {
   /// **'Wieder als Wanderung'**
   String get plannerAlpineUndo;
 
+  /// A leg has no way with the hiking profile (up to T3), but one with the alpine profile.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischen diesen Punkten gibt es keinen Weg bis T3, nur einen für «Alpinwandern».'**
+  String get plannerAlpineOnly;
+
+  /// As plannerAlpineOnly; {grade} is an SAC grade such as T4.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischen diesen Punkten gibt es keinen Weg bis T3, nur einen über {grade} («Alpinwandern»).'**
+  String plannerAlpineOnlyGrade(String grade);
+
   /// No description provided for @noticesTitle.
   ///
   /// In de, this message translates to:

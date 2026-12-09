@@ -793,6 +793,8 @@
 	"leg_alpine_use": "Pianifica questo tratto come alpino",
 	"leg_alpine_used": "Pianificato con «Escursionismo alpino».",
 	"leg_alpine_undo": "Torna all'escursione",
+	"leg_alpine_only": "Nessun sentiero fino a T3 tra questi punti, solo uno per l'«Escursionismo alpino».",
+	"leg_alpine_only_grade": "Nessun sentiero fino a T3 tra questi punti, solo uno su {grade} («Escursionismo alpino»).",
 	"bug_open": "Segnala un errore",
 	"bug_title": "Segnala un errore",
 	"bug_what": "Cos’è successo? Cosa ti aspettavi?",

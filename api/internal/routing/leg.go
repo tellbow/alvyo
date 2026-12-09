@@ -182,6 +182,17 @@ func (r *Router) Leg(ctx context.Context, req LegRequest) (Leg, error) {
 // alpineShare of hikeM and at least alpineSavedM shorter; nil otherwise, also
 // when it cannot be asked for.
 func (r *Router) alpineWay(ctx context.Context, req LegRequest, hikeM float64) *AlpineWay {
+	way := r.Alpine(ctx, req)
+	if way == nil || way.DistanceM > hikeM*alpineShare || hikeM-way.DistanceM < alpineSavedM {
+		return nil
+	}
+	return way
+}
+
+// Alpine returns the alpine profile's way for req; nil when there is none or
+// it cannot be asked for. Also for a leg the hike profile finds no way for:
+// a summit reached only over T4.
+func (r *Router) Alpine(ctx context.Context, req LegRequest) *AlpineWay {
 	var extra map[string]any
 	if req.OnPath {
 		extra = onPath
@@ -190,11 +201,7 @@ func (r *Router) alpineWay(ctx context.Context, req LegRequest, hikeM float64) *
 	if err != nil || len(gh.Points) < 2 {
 		return nil
 	}
-	m := geo.CumulativeDistance(gh.Points)[len(gh.Points)-1]
-	if m > hikeM*alpineShare || hikeM-m < alpineSavedM {
-		return nil
-	}
-	way := &AlpineWay{DistanceM: math.Round(m)}
+	way := &AlpineWay{DistanceM: math.Round(geo.CumulativeDistance(gh.Points)[len(gh.Points)-1])}
 	for _, iv := range gh.Details["hike_rating"] {
 		if g, err := strconv.Atoi(iv.Value); err == nil {
 			way.SACGrade = max(way.SACGrade, g)

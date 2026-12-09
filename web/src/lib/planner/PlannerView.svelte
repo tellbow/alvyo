@@ -229,6 +229,11 @@
 
 	function legError(slot: LegSlot): string {
 		if (slot.state !== 'error') return '';
+		if (slot.alpineGrade !== undefined) {
+			return slot.alpineGrade > 3
+				? m.leg_alpine_only_grade({ grade: `T${slot.alpineGrade}` })
+				: m.leg_alpine_only();
+		}
 		if (slot.status === 422) return m.leg_error_422();
 		if (slot.status === 503) return m.leg_error_503();
 		if (slot.status === 429) return m.leg_error_429();
@@ -475,7 +480,15 @@
 								{#if slot.state === 'error'}
 									<p class="mt-1 text-xs text-red-700 dark:text-red-400" role="alert">
 										{legError(slot)}
-										{#if slot.status !== 422}
+										{#if slot.alpineGrade !== undefined}
+											<button
+												type="button"
+												class="ml-1 underline pointer-coarse:py-2"
+												data-testid="leg-alpine-only"
+												disabled={!hydrated.value}
+												onclick={() => planner.setAlpine(i, true)}>{m.leg_alpine_use()}</button
+											>
+										{:else if slot.status !== 422}
 											<button
 												type="button"
 												class="ml-1 underline"

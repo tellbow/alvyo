@@ -12,6 +12,8 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/danielgtaylor/huma/v2"
+
 	"github.com/tellbow/alvyo/api/internal/auth"
 	"github.com/tellbow/alvyo/api/internal/mailer"
 	"github.com/tellbow/alvyo/api/internal/routing"
@@ -35,9 +37,13 @@ func newRoutingServer(t *testing.T) *testServer {
 		t.Fatal(err)
 	}
 	gh := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var req struct{ Points [][2]float64 }
+		var req struct {
+			Points  [][2]float64
+			Profile string
+		}
 		_ = json.NewDecoder(r.Body).Decode(&req)
-		if req.Points[0][0] < 7 { // "far away" test point
+		// "far away" test point; 8.1: only on an alpine route
+		if req.Points[0][0] < 7 || req.Points[0][0] == 8.1 && req.Profile == "hike" {
 			w.WriteHeader(http.StatusBadRequest)
 			_, _ = w.Write([]byte(`{"message":"Cannot find point 0","hints":[{"details":"com.graphhopper.util.exceptions.PointNotFoundException"}]}`))
 			return
@@ -100,6 +106,13 @@ func TestRouteLeg(t *testing.T) {
 		t.Errorf("no path: %d %s", code, body)
 	}
 
+	// Reached only with the alpine profile: 422 naming its grade.
+	code, body = c.do("POST", "/api/v1/routing/leg", legBody(8.1))
+	var e huma.ErrorModel
+	if err := json.Unmarshal(body, &e); code != http.StatusUnprocessableEntity || err != nil ||
+		len(e.Errors) != 1 || e.Errors[0].Message != alpineOnlyMessage || e.Errors[0].Value != 2.0 {
+		t.Errorf("alpine only: %d %s", code, body)
+	}
 	if code, body := c.do("GET", "/api/v1/routing/profiles", nil); code != http.StatusOK {
 		t.Errorf("profiles: %d %s", code, body)
 	}

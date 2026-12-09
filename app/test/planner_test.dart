@@ -224,6 +224,35 @@ void main() {
       expect(planner.anchors.first.alpine, isFalse);
     });
 
+    test('a leg only alpine has a way for says its grade, and is planned alpine on request', () async {
+      final planner = RoutePlanner(
+        Api(
+          'https://alvyo.test',
+          client: MockClient((req) async {
+            final body = jsonDecode(req.body) as Map<String, dynamic>;
+            if (body['profile'] == 'hike') {
+              return _json({
+                'detail': 'no path with hike, but with alpine',
+                'errors': [
+                  {'location': 'body.profile', 'message': 'alpine only', 'value': 4},
+                ],
+              }, 422);
+            }
+            return _json(_leg(body));
+          }),
+        ),
+      );
+      planner.add(8.0, 46.0);
+      planner.add(8.1, 46.0);
+      await planner.idle();
+      expect((planner.legs.single.error, planner.legs.single.alpineGrade), (422, 4));
+
+      planner.setAlpine(0, true);
+      await planner.idle();
+      expect(planner.legs.single.leg, isNotNull);
+      planner.dispose();
+    });
+
     test('an answer that comes after the points changed is dropped', () async {
       final answers = <String, Completer<http.Response>>{};
       final planner = RoutePlanner(

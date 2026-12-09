@@ -857,6 +857,23 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
           ?action,
         ],
       );
+    } else if (slot.alpineGrade case final grade?) {
+      // A summit reached only over T4 (feedback issue 97).
+      child = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            key: Key('planner-leg-error-$i'),
+            grade > 3 ? t.plannerAlpineOnlyGrade('T$grade') : t.plannerAlpineOnly,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+          ),
+          TextButton(
+            key: Key('planner-alpine-only-$i'),
+            onPressed: () => _planner.setAlpine(i, true),
+            child: Text(t.plannerAlpineUse),
+          ),
+        ],
+      );
     } else if (slot.error case final status?) {
       child = Row(
         children: [

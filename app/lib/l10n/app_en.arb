@@ -462,6 +462,8 @@
   "plannerAlpineUse": "Plan this part as alpine",
   "plannerAlpineUsed": "Planned with “Alpine hiking”.",
   "plannerAlpineUndo": "Back to hiking",
+  "plannerAlpineOnly": "No path up to T3 between these points, only one for “Alpine hiking”.",
+  "plannerAlpineOnlyGrade": "No path up to T3 between these points, only one over {grade} (“Alpine hiking”).",
   "noticesTitle": "Closures and shooting",
   "noticesClosure": "trail closed",
   "noticesShooting": "army shooting",

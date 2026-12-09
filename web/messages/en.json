@@ -799,6 +799,8 @@
 	"leg_alpine_use": "Plan this part as alpine",
 	"leg_alpine_used": "Planned with “Alpine hiking”.",
 	"leg_alpine_undo": "Back to hiking",
+	"leg_alpine_only": "No path up to T3 between these points, only one for “Alpine hiking”.",
+	"leg_alpine_only_grade": "No path up to T3 between these points, only one over {grade} (“Alpine hiking”).",
 	"bug_open": "Report a bug",
 	"bug_title": "Report a bug",
 	"bug_what": "What happened? What did you expect?",

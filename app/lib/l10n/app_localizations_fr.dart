@@ -1550,6 +1550,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerAlpineUndo => 'Revenir à la randonnée';
 
   @override
+  String get plannerAlpineOnly =>
+      'Pas de chemin jusqu\'à T3 entre ces points, seulement un pour la « Randonnée alpine ».';
+
+  @override
+  String plannerAlpineOnlyGrade(String grade) {
+    return 'Pas de chemin jusqu\'à T3 entre ces points, seulement un passant par du $grade (« Randonnée alpine »).';
+  }
+
+  @override
   String get noticesTitle => 'Fermetures et tirs';
 
   @override

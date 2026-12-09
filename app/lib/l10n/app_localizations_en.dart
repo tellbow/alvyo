@@ -1540,6 +1540,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerAlpineUndo => 'Back to hiking';
 
   @override
+  String get plannerAlpineOnly => 'No path up to T3 between these points, only one for “Alpine hiking”.';
+
+  @override
+  String plannerAlpineOnlyGrade(String grade) {
+    return 'No path up to T3 between these points, only one over $grade (“Alpine hiking”).';
+  }
+
+  @override
   String get noticesTitle => 'Closures and shooting';
 
   @override

@@ -109,6 +109,14 @@ func registerRouting(api huma.API, d Deps) {
 			req.Through = &p
 		}
 		leg, err := d.Router.Leg(ctx, req)
+		if (errors.Is(err, routing.ErrPointNotFound) || errors.Is(err, routing.ErrNoConnection)) &&
+			req.Profile == "hike" && !req.Straight && req.Through == nil {
+			// A summit reached only over T4: say so, so the client can offer «Alpinwandern».
+			if a := d.Router.Alpine(ctx, req); a != nil {
+				return nil, huma.Error422UnprocessableEntity("no path with hike, but with alpine",
+					&huma.ErrorDetail{Location: "body.profile", Message: alpineOnlyMessage, Value: a.SACGrade})
+			}
+		}
 		if err := legError(ctx, err); err != nil {
 			return nil, err
 		}
@@ -176,6 +184,10 @@ func registerRouting(api huma.API, d Deps) {
 		return out, nil
 	})
 }
+
+// alpineOnlyMessage tells the clients a hike leg has a way only with the
+// alpine profile; the error's value is its SAC grade (1–6, 0 unknown).
+const alpineOnlyMessage = "alpine only"
 
 // legError is how a routing error is answered; nil without one.
 func legError(ctx context.Context, err error) error {

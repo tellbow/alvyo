@@ -307,19 +307,32 @@ Beobachten und verbessern › Richtlinien und Programme › App-Inhalte
     turn, unlock, «Beenden». 30–60 seconds.
 - **Standortberechtigungen** (Minimum Scope Location, enforced from
   2027-01-27; Monitor and improve › Policy and programs › App content ›
-  Location Permissions): `ACCESS_FINE_LOCATION` declared as core
-  functionality, not replaced by coarse location or the location button.
-  - Justification: «Alvyo ist eine Wander-App; der genaue Standort ist
-    ihre Kernfunktion. Während einer Wanderung, die der Nutzer selbst mit
-    «Wanderung starten» oder «Aufzeichnen» beginnt, zeichnet sie den
-    GPS-Track auf, sagt Abbiegungen an und warnt, wenn er den Weg verlässt,
-    auf Bergwegen, die oft nur wenige Meter neben Abgründen oder anderen
-    Wegen verlaufen. «Mein Standort» zeigt auf jeder Karte, wo er steht,
-    und teilt er seinen Live-Standort, sehen ihn die Personen, die er
-    gewählt hat. Der ungefähre Standort (bis etwa 2 km) reicht für nichts
-    davon, und der Standort-Button für einzelne Abfragen nicht, weil die
-    Position während der ganzen Wanderung laufend gebraucht wird. Planen
-    und Entdecken gehen auch ohne Standort.»
+  Location Permissions): `ACCESS_FINE_LOCATION` declared, submitted on
+  2026-12-09. Features ticked: «Navigation», «Live-Tracking», «In der Nähe
+  suchen».
+  - «Grund für genauen Standort»: «Alvyo ist eine Wander-App für die
+    Schweiz. Der genaue Standort ist ihre Kernfunktion, nicht eine
+    Nebensache:
+    – Navigation: Während einer Wanderung, die der Nutzer selbst mit
+    «Wanderung starten» beginnt, sagt die App Abbiegungen an und warnt,
+    wenn er den Weg verlässt. Bergwege verzweigen sich oft wenige Meter
+    voneinander oder führen an Abgründen entlang. Mit dem ungefähren
+    Standort (bis etwa 2 km Abweichung) wären Ansagen und Warnungen falsch
+    oder gefährlich.
+    – Aufzeichnung: Die App zeichnet den GPS-Track der Wanderung auf
+    (Distanz, Auf- und Abstieg, Wanderzeit). Mit ungefähren Positionen
+    entstünde kein brauchbarer Track.
+    – Live-Standort: Teilt der Nutzer seinen Standort mit
+    Vertrauenspersonen, müssen diese ihn im Gelände finden können, im
+    Notfall auf wenige Meter genau.
+    – «Berge erkennen»: Die Kamera beschriftet die sichtbaren Gipfel. Die
+    Richtung zu jedem Gipfel hängt vom genauen Standort ab; schon einige
+    hundert Meter Abweichung verschieben die Beschriftungen.
+    Der Standort-Button für einmalige Abfragen genügt nicht: Während einer
+    Wanderung braucht die App die Position laufend, über Stunden, auch bei
+    gesperrtem Bildschirm (Vordergrunddienst mit dauerhafter
+    Benachrichtigung, vom Nutzer gestartet und mit «Beenden» beendet).
+    Planen und Entdecken funktionieren auch ohne Standortfreigabe.»
   - The location button (transactional access) is required only for apps
     targeting Android 17 (SDK 37); the app targets Flutter's default.
 - **Datensicherheit:** below.

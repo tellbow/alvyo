@@ -11,7 +11,11 @@ cd "$repo/app"
 test -f android/key.properties || { echo "app/android/key.properties is missing (android-install skill, «Once»)"; exit 1; }
 tag=$(git describe --tags --exact-match)
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+# 21: lint in the Android Gradle plugin calls Java 21 APIs (List.removeLast).
+# For Gradle too: `flutter config --jdk-dir` (17 for the emulator) wins over
+# JAVA_HOME.
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export GRADLE_OPTS="-Dorg.gradle.java.home=$JAVA_HOME"
 
 # Numbered like the release workflow's APK, so Play's build and the APK of
 # the same release have the same version code.

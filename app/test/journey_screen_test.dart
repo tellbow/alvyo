@@ -266,7 +266,10 @@ void main() {
     await tester.ensureVisible(find.descendant(of: line, matching: find.byType(OutlinedButton)));
     await tester.tap(find.descendant(of: line, matching: find.byType(OutlinedButton)));
     await tester.pumpAndSettle();
-    final area = find.text('Weisstannen Siez (Wildruhezone, verbindlich)\nZutrittsverbot · 1.12. bis 20.4. · Etappe 2');
+    // From 1.12. to 20.4. «gilt jetzt» follows on a line of its own.
+    final area = find.textContaining(
+      'Weisstannen Siez (Wildruhezone, verbindlich)\nZutrittsverbot · 1.12. bis 20.4. · Etappe 2',
+    );
     expect(area, findsOneWidget);
     await tester.tapAt(const Offset(200, 20)); // beside the sheet
     await tester.pumpAndSettle();

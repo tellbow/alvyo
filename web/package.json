@@ -66,6 +66,7 @@
 		"vitest": "^5.0.3"
 	},
 	"overrides": {
+		"cross-spawn": "^7.1.2",
 		"source-map-js": "^1.2.2"
 	},
 	"imports": {

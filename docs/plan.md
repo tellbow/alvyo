@@ -1078,7 +1078,34 @@ on 2026-10-05, 62 on 2026-10-05, 66 on 2026-10-07 (from issue 17), 67 on
 
 14 was added on 2026-09-24 from a survey of Komoot, AllTrails,
 Outdooractive, SchweizMobil, the swisstopo app and others, and waits for
-Garmin. 44 is from the project owner on 2026-09-29.
+Garmin. 44 is from the project owner on 2026-09-29, 89 on 2026-12-09.
+
+#### 89. Starting points for a summit («Hierher», proposed)
+
+«Wie weit komme ich?» turned round: one picks the summit (Üssers Barrhorn)
+and asks where to start. Proposed on 2026-12-09 after feedback issue 97;
+the starting points to offer were decided then: stops, car parks and huts.
+
+- «Planen → Reichweite» gets «Von hier / Hierher». With «Hierher» the
+  areas are those from which the point is reached within 2, 4 and 8 hours
+  at one's pace: the same shortest path tree searched backwards
+  (`reverse_flow`, which our `/reach-tree` already takes), so uphill is
+  timed as uphill.
+- Starting points in those areas: stops (places), SAC huts (places) and car
+  parks (OSM, a new import). On the map coloured by the time to the summit
+  (the areas' 2/4/8 h colours), their kind as icon (stop, car park, hut),
+  the hardest SAC grade on the way as badge; also as a list by time.
+  Filters: at most 2, 4 or 8 h, grade up to T3–T6 (the profile), kind.
+- A start opens the planner with it and the summit, like «Hierhin planen»;
+  points can still be set by hand. From a hut: a hint to plan it as
+  «Mehrtägig» (to the hut, then the summit). From a stop: «Anreise» (37).
+- API: «to» on `/routing/reach`; `/routing/starts` with the points, their
+  time and grade. `/reach-tree` carries the hardest `hike_rating` along
+  each path, so one search gives every point's grade; the Swiss hiking
+  time exactly only for the 10–15 shown (legs).
+- Order: stops and huts on the website; car parks after the licensing
+  check (ODbL share-alike for a car-park table Alvyo derives and serves,
+  `.claude/rules/licensing.md`); then the app.
 
 #### 72. The Android app (issue 8, started)
 

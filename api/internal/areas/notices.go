@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -152,7 +153,7 @@ func notice(res identifyResult, line []geo.Point) (Notice, bool) {
 		}
 		return out
 	}
-	id := res.FeatureID.String()
+	id := fmt.Sprint(res.FeatureID)
 	switch res.LayerBodID {
 	case closureLayer:
 		if s("sperrungen_type") != "closed_way" || !runsAlong(line, res.Geometry) {

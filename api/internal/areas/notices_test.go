@@ -43,7 +43,7 @@ func TestNotices(t *testing.T) {
 	if c.Title.De != "Along the line" || c.Reason == nil || c.Reason.Fr != "Chutes de pierres" || c.From != "2026-09-01" || c.To != "2026-10-31" {
 		t.Errorf("closure: %+v", c)
 	}
-	if s.Title.De != "Geissalp" || s.Link == nil || s.Phone == "" || len(s.Days) != 2 ||
+	if s.ID != "1104.020.01" || s.Title.De != "Geissalp" || s.Link == nil || s.Phone == "" || len(s.Days) != 2 ||
 		s.Days[0] != (ShootingDay{Date: "2026-09-28"}) || s.Days[1].Date != "2026-09-29" {
 		t.Errorf("shooting, from today on: %+v", s)
 	}

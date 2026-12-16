@@ -134,8 +134,8 @@
   },
   {
    "type": "Feature",
-   "featureId": 5,
-   "id": 5,
+   "featureId": "1104.020.01",
+   "id": "1104.020.01",
    "layerBodId": "ch.vbs.schiessanzeigen",
    "layerName": "Schiessanzeigen",
    "geometry": {

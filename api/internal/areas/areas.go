@@ -211,7 +211,7 @@ type identifyResponse struct {
 
 type identifyResult struct {
 	LayerBodID string         `json:"layerBodId"`
-	FeatureID  json.Number    `json:"featureId"`
+	FeatureID  any            `json:"featureId"` // a number, for shooting areas text: "1104.020.01"
 	Attributes map[string]any `json:"attributes"`
 	// With geometries (as GeoJSON) the attributes come as properties.
 	Properties map[string]any  `json:"properties"`
@@ -241,7 +241,7 @@ func (f *Finder) identify(ctx context.Context, pts []geo.Point) ([]shaped, error
 				continue // an allowed path through a zone, not the zone
 			}
 			out = append(out, shaped{Area{
-				Kind: "wildlife_rest", ID: res.FeatureID.String(), Name: s("wrz_name"),
+				Kind: "wildlife_rest", ID: fmt.Sprint(res.FeatureID), Name: s("wrz_name"),
 				Binding: s("schutzs_de") == "rechtsverbindlich",
 				Rule:    Texts{De: s("best_de"), Fr: s("best_fr"), It: s("best_it")},
 				Note:    s("zusatzinformation"),
@@ -250,7 +250,7 @@ func (f *Finder) identify(ctx context.Context, pts []geo.Point) ([]shaped, error
 			}, res.Geometry})
 		case reserveLayer:
 			out = append(out, shaped{Area{
-				Kind: "hunting_reserve", ID: res.FeatureID.String(), Name: s("gebietsname"), Binding: true,
+				Kind: "hunting_reserve", ID: fmt.Sprint(res.FeatureID), Name: s("gebietsname"), Binding: true,
 				Rule: Texts{De: s("typ_de"), Fr: s("typ_fr"), It: s("typ_it"), En: s("typ_en")},
 				Link: s("refobjblatt"),
 			}, res.Geometry})

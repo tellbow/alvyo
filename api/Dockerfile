@@ -1,6 +1,6 @@
 # Build from the repository root: docker build -f api/Dockerfile .
 # The build stage runs natively and cross-compiles for the target platform.
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:cf40e1b34de12ac6ed54971f02603801f1ae6071e4cf469d34af8b5f7ac5be3b AS build
 WORKDIR /src
 COPY go.work ./
 COPY swiss/go.mod swiss/go.sum* swiss/

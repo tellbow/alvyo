@@ -22,7 +22,7 @@ dependencies:
   http: ^1.6.0
   image_picker: ^1.2.3
   intl: any
-  maplibre: ^0.3.6
+  maplibre: ^0.4.0
   path_provider: ^2.1.6
   share_plus: ^13.3.0
   timezone: ^0.11.1

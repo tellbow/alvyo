@@ -2696,6 +2696,64 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reachPlanHint => 'Touche une zone pour planifier un itinéraire jusque-là.';
 
   @override
+  String get reachDirFrom => 'D\'ici';
+
+  @override
+  String get reachDirTo => 'Jusqu\'ici';
+
+  @override
+  String get reachIntroTo =>
+      'Cherche une destination ou touche la carte : les zones montrent d\'où tu l\'atteins en 2, 4 et 8 heures, à ton rythme. À l\'intérieur, les arrêts et cabanes d\'où tu peux partir.';
+
+  @override
+  String get reachSearchTo => 'Chercher une destination';
+
+  @override
+  String reachTarget(String place) {
+    return 'Destination : $place';
+  }
+
+  @override
+  String get reachBusyTo => 'Calcul des points de départ …';
+
+  @override
+  String get reachPlanFrom => 'Planifier d\'ici';
+
+  @override
+  String get reachTargetHere => 'Nouvelle destination ici';
+
+  @override
+  String get reachPlanHintTo =>
+      'Touche un point de départ ou dans une zone pour planifier un itinéraire de là jusqu\'à la destination.';
+
+  @override
+  String get reachStarts => 'Points de départ';
+
+  @override
+  String get reachStartsHours => 'Au plus';
+
+  @override
+  String get reachStartsGrade => 'Jusqu\'à';
+
+  @override
+  String get reachStartsKind => 'Type';
+
+  @override
+  String get reachStartsAll => 'Tous';
+
+  @override
+  String get reachStartsNone => 'Aucun arrêt ni cabane ne correspond.';
+
+  @override
+  String reachStartsMore(int count) {
+    return 'Et $count autres sur la carte.';
+  }
+
+  @override
+  String get reachStartsNote =>
+      'Temps approximatifs, selon la pente. L\'itinéraire planifié montre le temps de marche exact.';
+
+  @override
   String officialNational(String number) {
     return 'Itinéraire national $number';
   }

@@ -2692,6 +2692,63 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reachPlanHint => 'Tippe in eine Fläche, um eine Route dorthin zu planen.';
 
   @override
+  String get reachDirFrom => 'Von hier';
+
+  @override
+  String get reachDirTo => 'Hierher';
+
+  @override
+  String get reachIntroTo =>
+      'Suche ein Ziel oder tippe auf die Karte: Die Flächen zeigen, von wo du es in 2, 4 und 8 Stunden erreichst, bei deinem Tempo. Darin die Haltestellen und Hütten, von denen du losgehen kannst.';
+
+  @override
+  String get reachSearchTo => 'Ziel suchen';
+
+  @override
+  String reachTarget(String place) {
+    return 'Ziel: $place';
+  }
+
+  @override
+  String get reachBusyTo => 'Berechne, von wo du hinkommst …';
+
+  @override
+  String get reachPlanFrom => 'Von hier planen';
+
+  @override
+  String get reachTargetHere => 'Neues Ziel hier';
+
+  @override
+  String get reachPlanHintTo =>
+      'Tippe auf einen Ausgangspunkt oder in eine Fläche, um eine Route von dort zum Ziel zu planen.';
+
+  @override
+  String get reachStarts => 'Ausgangspunkte';
+
+  @override
+  String get reachStartsHours => 'Höchstens';
+
+  @override
+  String get reachStartsGrade => 'Bis';
+
+  @override
+  String get reachStartsKind => 'Art';
+
+  @override
+  String get reachStartsAll => 'Alle';
+
+  @override
+  String get reachStartsNone => 'Keine Haltestelle oder Hütte passt.';
+
+  @override
+  String reachStartsMore(int count) {
+    return 'Und $count weitere auf der Karte.';
+  }
+
+  @override
+  String get reachStartsNote => 'Zeiten ungefähr, nach Steigung. Die genaue Wanderzeit zeigt die geplante Route.';
+
+  @override
   String officialNational(String number) {
     return 'Nationale Route $number';
   }

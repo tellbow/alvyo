@@ -1534,6 +1534,37 @@
   "reachPlanHere": "Hierhin planen",
   "reachStartHere": "Von hier aus neu",
   "reachPlanHint": "Tippe in eine Fläche, um eine Route dorthin zu planen.",
+  "reachDirFrom": "Von hier",
+  "reachDirTo": "Hierher",
+  "reachIntroTo": "Suche ein Ziel oder tippe auf die Karte: Die Flächen zeigen, von wo du es in 2, 4 und 8 Stunden erreichst, bei deinem Tempo. Darin die Haltestellen und Hütten, von denen du losgehen kannst.",
+  "reachSearchTo": "Ziel suchen",
+  "reachTarget": "Ziel: {place}",
+  "@reachTarget": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "reachBusyTo": "Berechne, von wo du hinkommst …",
+  "reachPlanFrom": "Von hier planen",
+  "reachTargetHere": "Neues Ziel hier",
+  "reachPlanHintTo": "Tippe auf einen Ausgangspunkt oder in eine Fläche, um eine Route von dort zum Ziel zu planen.",
+  "reachStarts": "Ausgangspunkte",
+  "reachStartsHours": "Höchstens",
+  "reachStartsGrade": "Bis",
+  "reachStartsKind": "Art",
+  "reachStartsAll": "Alle",
+  "reachStartsNone": "Keine Haltestelle oder Hütte passt.",
+  "reachStartsMore": "Und {count} weitere auf der Karte.",
+  "@reachStartsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reachStartsNote": "Zeiten ungefähr, nach Steigung. Die genaue Wanderzeit zeigt die geplante Route.",
   "officialNational": "Nationale Route {number}",
   "@officialNational": {
     "placeholders": {

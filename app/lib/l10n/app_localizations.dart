@@ -4901,6 +4901,108 @@ abstract class AppLocalizations {
   /// **'Tippe in eine Fläche, um eine Route dorthin zu planen.'**
   String get reachPlanHint;
 
+  /// No description provided for @reachDirFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Von hier'**
+  String get reachDirFrom;
+
+  /// No description provided for @reachDirTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Hierher'**
+  String get reachDirTo;
+
+  /// No description provided for @reachIntroTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche ein Ziel oder tippe auf die Karte: Die Flächen zeigen, von wo du es in 2, 4 und 8 Stunden erreichst, bei deinem Tempo. Darin die Haltestellen und Hütten, von denen du losgehen kannst.'**
+  String get reachIntroTo;
+
+  /// No description provided for @reachSearchTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel suchen'**
+  String get reachSearchTo;
+
+  /// No description provided for @reachTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel: {place}'**
+  String reachTarget(String place);
+
+  /// No description provided for @reachBusyTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Berechne, von wo du hinkommst …'**
+  String get reachBusyTo;
+
+  /// No description provided for @reachPlanFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Von hier planen'**
+  String get reachPlanFrom;
+
+  /// No description provided for @reachTargetHere.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Ziel hier'**
+  String get reachTargetHere;
+
+  /// No description provided for @reachPlanHintTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf einen Ausgangspunkt oder in eine Fläche, um eine Route von dort zum Ziel zu planen.'**
+  String get reachPlanHintTo;
+
+  /// No description provided for @reachStarts.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgangspunkte'**
+  String get reachStarts;
+
+  /// No description provided for @reachStartsHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens'**
+  String get reachStartsHours;
+
+  /// No description provided for @reachStartsGrade.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis'**
+  String get reachStartsGrade;
+
+  /// No description provided for @reachStartsKind.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get reachStartsKind;
+
+  /// No description provided for @reachStartsAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get reachStartsAll;
+
+  /// No description provided for @reachStartsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Haltestelle oder Hütte passt.'**
+  String get reachStartsNone;
+
+  /// No description provided for @reachStartsMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Und {count} weitere auf der Karte.'**
+  String reachStartsMore(int count);
+
+  /// No description provided for @reachStartsNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeiten ungefähr, nach Steigung. Die genaue Wanderzeit zeigt die geplante Route.'**
+  String get reachStartsNote;
+
   /// No description provided for @officialNational.
   ///
   /// In de, this message translates to:

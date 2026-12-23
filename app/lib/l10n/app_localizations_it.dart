@@ -2690,6 +2690,64 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reachPlanHint => 'Tocca un’area per pianificare un percorso fin lì.';
 
   @override
+  String get reachDirFrom => 'Da qui';
+
+  @override
+  String get reachDirTo => 'Fin qui';
+
+  @override
+  String get reachIntroTo =>
+      'Cerca una destinazione o tocca la mappa: le aree mostrano da dove la raggiungi in 2, 4 e 8 ore, al tuo ritmo. Al loro interno, le fermate e le capanne da cui puoi partire.';
+
+  @override
+  String get reachSearchTo => 'Cerca una destinazione';
+
+  @override
+  String reachTarget(String place) {
+    return 'Destinazione: $place';
+  }
+
+  @override
+  String get reachBusyTo => 'Calcolo dei punti di partenza …';
+
+  @override
+  String get reachPlanFrom => 'Pianifica da qui';
+
+  @override
+  String get reachTargetHere => 'Nuova destinazione qui';
+
+  @override
+  String get reachPlanHintTo =>
+      'Tocca un punto di partenza o in un\'area per pianificare un percorso da lì alla destinazione.';
+
+  @override
+  String get reachStarts => 'Punti di partenza';
+
+  @override
+  String get reachStartsHours => 'Al massimo';
+
+  @override
+  String get reachStartsGrade => 'Fino a';
+
+  @override
+  String get reachStartsKind => 'Tipo';
+
+  @override
+  String get reachStartsAll => 'Tutti';
+
+  @override
+  String get reachStartsNone => 'Nessuna fermata o capanna corrisponde.';
+
+  @override
+  String reachStartsMore(int count) {
+    return 'E altri $count sulla mappa.';
+  }
+
+  @override
+  String get reachStartsNote =>
+      'Tempi approssimativi, secondo la pendenza. Il percorso pianificato mostra il tempo di cammino esatto.';
+
+  @override
   String officialNational(String number) {
     return 'Percorso nazionale $number';
   }

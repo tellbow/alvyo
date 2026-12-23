@@ -831,6 +831,24 @@ class ReachArea {
   final List<List<List<double>>> outline;
 }
 
+/// A stop or hut to start from to the point asked about («Hierher»).
+class ReachStart {
+  ReachStart.fromJson(Map<String, dynamic> j)
+    : name = j['name'] as String,
+      kind = j['kind'] as String,
+      detail = j['detail'] as String,
+      at = (lon: ((j['at'] as List)[0] as num).toDouble(), lat: ((j['at'] as List)[1] as num).toDouble()),
+      durationS = (j['duration_s'] as num).toInt(),
+      sacGrade = (j['sac_grade'] as num).toInt();
+
+  /// [kind]: pt_stop or hut; [detail] as a place's.
+  final String name, kind, detail;
+  final LonLat at;
+
+  /// To the point at one's pace, approximate; [sacGrade] 0: unknown.
+  final int durationS, sacGrade;
+}
+
 /// A map view: west, south, east, north.
 typedef Bbox = ({double west, double south, double east, double north});
 
@@ -2034,16 +2052,27 @@ class Api {
   /// What one reaches on foot from [from] within 2, 4 and 8 hours at one's
   /// pace, the smallest first; [profile] hike or alpine.
   /// The areas reached from [from] within 2, 4 and 8 hours; [back]: back
-  /// at the start within them, each way timed as it goes.
-  Future<List<ReachArea>> reach(LonLat from, {String profile = 'hike', bool back = false}) async {
+  /// at the start within them, each way timed as it goes. [to] (not with
+  /// [back]): the areas from which [from] is reached, and the stops and huts
+  /// to start from, the quickest first.
+  Future<({List<ReachArea> areas, List<ReachStart> starts})> reach(
+    LonLat from, {
+    String profile = 'hike',
+    bool back = false,
+    bool to = false,
+  }) async {
     final j =
         await _send('POST', '/routing/reach', {
               'from': {'lon': from.lon, 'lat': from.lat},
               'profile': profile,
               if (back) 'back': true,
+              if (to) 'to': true,
             })
             as Map<String, dynamic>;
-    return [for (final a in j['areas'] as List) ReachArea.fromJson(a as Map<String, dynamic>)];
+    return (
+      areas: [for (final a in j['areas'] as List) ReachArea.fromJson(a as Map<String, dynamic>)],
+      starts: [for (final s in j['starts'] as List? ?? const []) ReachStart.fromJson(s as Map<String, dynamic>)],
+    );
   }
 
   /// Saves a planned route: its [anchors] and the [legs] between them.

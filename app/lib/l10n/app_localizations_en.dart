@@ -2675,6 +2675,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reachPlanHint => 'Tap inside an area to plan a route there.';
 
   @override
+  String get reachDirFrom => 'From here';
+
+  @override
+  String get reachDirTo => 'To here';
+
+  @override
+  String get reachIntroTo =>
+      'Search for a destination or tap the map: the areas show from where you reach it in 2, 4 and 8 hours, at your pace. Inside them, the stops and huts you can set off from.';
+
+  @override
+  String get reachSearchTo => 'Search for a destination';
+
+  @override
+  String reachTarget(String place) {
+    return 'Destination: $place';
+  }
+
+  @override
+  String get reachBusyTo => 'Working out where you can start from …';
+
+  @override
+  String get reachPlanFrom => 'Plan from here';
+
+  @override
+  String get reachTargetHere => 'New destination here';
+
+  @override
+  String get reachPlanHintTo => 'Tap a starting point or inside an area to plan a route from there to the destination.';
+
+  @override
+  String get reachStarts => 'Starting points';
+
+  @override
+  String get reachStartsHours => 'At most';
+
+  @override
+  String get reachStartsGrade => 'Up to';
+
+  @override
+  String get reachStartsKind => 'Type';
+
+  @override
+  String get reachStartsAll => 'All';
+
+  @override
+  String get reachStartsNone => 'No stop or hut fits.';
+
+  @override
+  String reachStartsMore(int count) {
+    return 'And $count more on the map.';
+  }
+
+  @override
+  String get reachStartsNote => 'Times are approximate, by slope. The planned route shows the exact hiking time.';
+
+  @override
   String officialNational(String number) {
     return 'National route $number';
   }

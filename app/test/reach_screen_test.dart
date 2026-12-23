@@ -259,4 +259,122 @@ void main() {
     expect(find.byKey(const Key('reach-plan-here')), findsNothing);
     expect((reach.last['from'] as Map)['lon'], 9.9);
   });
+
+  // «Hierher» (requirement 89): from where a summit is reached, its starting
+  // points narrowed, and the planner from one of them to the summit.
+  testWidgets('starting points for a summit', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final reach = <Map<String, dynamic>>[];
+    final legs = <Map<String, dynamic>>[];
+    final client = MockClient((req) async {
+      return switch ((req.method, req.url.path)) {
+        ('GET', '/api/v1/me') => _json({'id': 'u1', 'username': 'anna', 'display_name': 'Anna', 'speed_factor': 1.0}),
+        ('POST', '/api/v1/routing/reach') => () {
+          final body = jsonDecode(req.body) as Map<String, dynamic>;
+          reach.add(body);
+          return _json({
+            'areas': [
+              {'hours': 2, 'outline': _square(0.05)},
+              {'hours': 4, 'outline': _square(0.1)},
+              {'hours': 8, 'outline': _square(0.2)},
+            ],
+            if (body['to'] == true)
+              'starts': [
+                {
+                  'name': 'Turtmannhütte',
+                  'kind': 'hut',
+                  'detail': '',
+                  'at': [9.41, 47.0],
+                  'duration_s': 7200,
+                  'sac_grade': 4,
+                },
+                {
+                  'name': 'Gruben',
+                  'kind': 'pt_stop',
+                  'detail': 'Bus',
+                  'at': [9.45, 47.0],
+                  'duration_s': 18000,
+                  'sac_grade': 5,
+                },
+              ],
+          });
+        }(),
+        ('POST', '/api/v1/routing/leg') => () {
+          legs.add(jsonDecode(req.body) as Map<String, dynamic>);
+          return http.Response('', 422);
+        }(),
+        _ => http.Response('', 404),
+      };
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ReachScreen(
+          api: Api('http://test', token: 't', client: client),
+          map: const SizedBox.expand(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final screen = tester.state<ReachScreenState>(find.byType(ReachScreen));
+
+    // The way back, chosen before, is not asked for with «Hierher».
+    await tester.tap(find.byKey(const Key('reach-back')));
+    await tester.tap(find.text('Hierher'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reach-back')), findsNothing);
+    screen.tapped((lon: 9.4, lat: 47.0));
+    await tester.pumpAndSettle();
+    expect(reach.single, {
+      'from': {'lon': 9.4, 'lat': 47.0},
+      'profile': 'hike',
+      'to': true,
+    });
+    expect(find.text('Ziel: Punkt auf der Karte'), findsOneWidget);
+    expect(find.text('Hütte · ≈ 2\u00a0h · T4'), findsOneWidget);
+    expect(find.text('Bus · ≈ 5\u00a0h · T5'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('reach-starts-grade')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('T4').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Turtmannhütte'), findsOneWidget);
+    expect(find.text('Gruben'), findsNothing);
+    await tester.tap(find.byKey(const Key('reach-starts-kind')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ÖV-Haltestelle').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Keine Haltestelle oder Hütte passt.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reach-starts-kind')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hütte').last);
+    await tester.pumpAndSettle();
+
+    // From the hut to the summit, one way.
+    await tester.tap(find.byKey(const Key('reach-start-0')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlannerScreen), findsOneWidget);
+    expect(find.text('Turtmannhütte'), findsOneWidget);
+    expect([for (final l in legs) ((l['from'] as Map)['lon'], (l['to'] as Map)['lon'])], [(9.41, 9.4)]);
+
+    // A tap in an area plans from there to the summit too.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    legs.clear();
+    screen.tapped((lon: 9.47, lat: 47.0));
+    await tester.pumpAndSettle();
+    expect(find.text('Neues Ziel hier'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reach-plan-here')));
+    await tester.pumpAndSettle();
+    expect([for (final l in legs) ((l['from'] as Map)['lon'], (l['to'] as Map)['lon'])], [(9.47, 9.4)]);
+  });
 }

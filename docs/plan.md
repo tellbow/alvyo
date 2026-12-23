@@ -2,7 +2,7 @@
 
 What Alvyo is for, what is done and what comes next. Keep it current:
 when a requirement is done or changes, update this file in the same commit.
-Status: 2026-10-18.
+Status: 2026-12-23.
 
 ## Goal
 
@@ -99,6 +99,7 @@ A `v*` tag builds the images; Flux deploys them
 | 1.13.0 | 2026-10-27 | One's position on every map (81, feedback issue 40): the blue dot in the app and on the website once the location is allowed, and «Mein Standort» moves the map there (asking first, or opening the settings); in the app MapLibre's own dot, apart from a hike's GPS. Bug reports send from a map again: the screenshot is a JPEG (a PNG of a map filling an iPhone's screen went over the API's 4 MB). App Store pictures for the Apple Watch |
 | 1.13.1 | 2026-10-28 | The snow map stays current when Copernicus skips a tile (32TLT missing since 2026-10-21: each tile's newest of the last 6 days), the rain job skips an ICON item listed before its file is up; Google Play started (72): the Android app without the advertising id, app links also for the Play build (Google's signing key in assetlinks.json), the listing and Play Console answers (app/store/google-play.md), the `play-store` skill; the geodata volume 20 GiB |
 | 1.14.0 | 2026-10-28 | From the screen review (feedback issues 43, 51–56): the header's language and theme as menus, on shadcn-svelte (the start of 56); the app's access tokens on the website only; public profiles with a header card, numbers, tabs and line thumbnails (`outlines` in the profile answer); the account page as cards; «Neuigkeiten» as activity: friends' publications and hikes (marked or recorded; only the numbers when the route is not theirs to see), comments on one's tours, an empty state with something to do, in the app also on «Entdecken»; friends see one's hikes unless switched off in the account (migration 0043, in the privacy text); «Freunde» as cards with tours, a sentence on friends and following, «Freunde einladen» instead of the link field, «Leute, die du kennen könntest» (friends of friends with a public profile, only how many in common, «Nicht vorschlagen», migration 0044) and «Profile entdecken» (who published lately; `GET /users` without a term) |
+| 1.27.0 | 2026-12-23 | «Hierher» in the app (89): «Reichweite» turned round as on the website, the stops and huts as dots and as a list with filters, planning from one of them; routes through a shooting area show their notices, closures and protected areas again (geo.admin's text ids); icons instead of Unicode symbols; share tokens stay out of the traces with otelhttp 0.73 (the query masked); updates: vite 8.4.4 (GHSA-p4f5-76q4-ffq7), Go 1.27.5 and golang.org/x/net (GO-2026-7038, -7049, -7051, -7052), SvelteKit 3.5.3, maplibre-gl 6.22, health 14, Flutter 3.50.3; the ignored npm advisories gone (one withdrawn, minimatch fixed through eslint 10.17) |
 | 1.26.0 | 2026-12-09 | Starting points for a summit (89): «Reichweite» on the website has «Von hier / Hierher», the areas from which a point is reached within 2, 4 and 8 hours (the backwards tree) and the stops and huts in them with time and hardest grade (`to` on `/routing/reach`; `/reach-tree` sends the grade, new graphhopper image); a leg only «Alpinwandern» has a way for says so, with its grade, and offers to plan it alpine, on the website and in the app (feedback issue 97); app maps get a north button and stay around Switzerland (feedback issues 92, 93, 96); CI green again (cross-spawn 7.1.2, a minimatch advisory reviewed, a test that failed in the wildlife season); the Play location declaration drafted (app/store/google-play.md) |
 | 1.25.0 | 2026-11-23 | Search engines: a page per canton (`/cantons`, `/cantons/be`; `GET /cantons`, `GET /cantons/{code}`) with its public routes and journeys, linked from Discover and in the sitemap (noindex without any); routes and journeys name the cantons they cross (from `shown_geom`, so a hike's hidden ends tell nothing), the main one in their title; recorded hikes noindex and out of the sitemap |
 | 1.24.3 | 2026-11-23 | The website on OpenTelemetry 3 (all `@opentelemetry/*` together; `sdk-trace` with the async context and W3C propagators set up by hand, as `sdk-trace-node` has no 3.x); Renovate groups them in one PR, majors included |
@@ -1120,8 +1121,12 @@ the planner from there to the destination. The grade is that of the
 quickest way: a start whose quickest way is T5 is left out at «Bis T4»,
 even with a slower T4 way.
 
+Done (2026-12-23): the app, as on the website: «Von hier / Hierher», the
+dots on the map (a tap says what it is and plans from it), the 30 quickest
+with the filters, a start or a tap in an area opens the planner.
+
 Open: kind icons on the map (dots for now), the hint at a hut to plan it
-as «Mehrtägig», «Anreise» from a stop, car parks, the app.
+as «Mehrtägig», «Anreise» from a stop, car parks.
 
 #### 72. The Android app (issue 8, started)
 
@@ -1167,13 +1172,13 @@ else each route by Health Connect's dialog on «Importieren»; the
 automatic import on opening the app takes only routes always allowed.
 Health Connect's privacy link opens the website's privacy text.
 
-Open: the Play Store: started on 2026-10-28 (the app bundle without the
-advertising id, the listing in four languages, its pictures and the app
-content answers in [google-play.md](../app/store/google-play.md), the
-`play-store` skill for releases through the API), the closed test running
-(a personal account: 12 testers for 14 days), then production; the Health
-Connect declaration in Play Console with the release that brings it; the
-manual tests on a real phone ([manual-tests.md](manual-tests.md)).
+Done: on Google Play in production (1.26.0, build 365, seen through the
+API on 2026-12-23); listing, app content answers and later releases:
+[google-play.md](../app/store/google-play.md), the `play-store` skill.
+
+Open: the Health Connect declaration in Play Console, if not made with that
+release; the manual tests on a real phone
+([manual-tests.md](manual-tests.md)).
 
 #### 80. The app on the wrist (feedback issue 15, started)
 
@@ -1213,11 +1218,12 @@ watch on its own (its GPS and a workout, a route sent to it for offline
 use); Wear OS (a Kotlin/Compose app, Health Connect import first, 72);
 Garmin (14).
 
-#### 44. 3D in the app (blocked)
+#### 44. 3D in the app (waits for maplibre 0.5)
 
 The terrain in 3D as on the website (36). MapLibre Native for iOS (6.29,
-under the Flutter plugin) has hillshading but no 3D terrain. Possible: the
-website's 3D map in a web view, or waiting for MapLibre Native.
+under the Flutter plugin) has hillshading but no 3D terrain; the plugin's
+0.5 (2026-12-22, on the new engine mln-rs) names 3D terrain on every
+platform. It needs the app's map code migrated from 0.3 first.
 
 #### 14. Routes to Garmin devices (deferred)
 

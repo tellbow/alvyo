@@ -655,6 +655,10 @@ emulator ran the integration tests offline, navigate and journey
       Pro, iOS 26.5): from Sargans, the sheet «within 2 hours», the planner
       with Sargans and the point, the route computed; the tap itself came
       from the test (a test's tap does not reach the native map).
+- [ ] **«Hierher» in the app** (89): «Planen → Reichweite → Hierher», a
+      summit searched or tapped: the areas and the stops and huts as dots; a
+      tap on a dot (not only near it) names it and plans from it; the
+      filters change the dots too.
 - [ ] **Invite link on the iPhone** (64): a friend's invite link opened in
       Safari offers «In der App öffnen»; the app shows who invites and
       «Freunde werden» makes friends. The app on the iPhone after the

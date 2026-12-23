@@ -1,5 +1,5 @@
 # GraphHopper's released jar, and Alvyo's endpoint (src/) compiled against it.
-FROM eclipse-temurin:25-jdk@sha256:83f4a7fc27df94dcc7b8de04d14cbbba8da14406f921e966969c3b09000aa507 AS build
+FROM eclipse-temurin:25-jdk@sha256:a3004be8af9de358fb952d3535a3c3475d16d32430b9dff29f91a6fb8f9c8677 AS build
 ARG GH_VERSION=11.0
 ARG GH_SHA1=4cba3d3bbdc8572f7bc6ecd6ffebf8ff6d394ce4
 RUN apt-get update \
@@ -12,7 +12,7 @@ COPY src /src
 RUN javac --release 25 -cp /opt/graphhopper.jar -d /classes $(find /src -name '*.java') \
  && jar cf /opt/alvyo-graphhopper.jar -C /classes .
 
-FROM eclipse-temurin:25-jre@sha256:dbb43d81099eec91e0800226ed2296d03146ee7857165b95112372ad0d67e87f
+FROM eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
 # curl for the health check and the agent below.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends curl \

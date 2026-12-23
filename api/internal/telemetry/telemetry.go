@@ -88,7 +88,8 @@ func Start(ctx context.Context, service, version string, traces bool) (*Telemetr
 var tokenPath = regexp.MustCompile(`/(live/view|friend-invites)/[^/?#]+`)
 
 // redact masks the tokens in the addresses of spans as they start, before
-// any exporter sees them.
+// any exporter sees them, and the whole query: share tokens (?t=), sign-in
+// codes.
 type redact struct{}
 
 func (redact) OnStart(_ context.Context, s sdktrace.ReadWriteSpan) {
@@ -98,6 +99,8 @@ func (redact) OnStart(_ context.Context, s sdktrace.ReadWriteSpan) {
 			if v := tokenPath.ReplaceAllString(kv.Value.AsString(), "/$1/-"); v != kv.Value.AsString() {
 				s.SetAttributes(attribute.String(string(kv.Key), v))
 			}
+		case semconv.URLQueryKey:
+			s.SetAttributes(semconv.URLQuery("-"))
 		}
 	}
 }
@@ -135,8 +138,8 @@ func (h traceIDs) WithAttrs(attrs []slog.Attr) slog.Handler {
 func (h traceIDs) WithGroup(name string) slog.Handler { return traceIDs{h.Handler.WithGroup(name)} }
 
 // Handler traces and measures every request but the health checks. Spans
-// carry the path, not the query: the share token of an unlisted item (?t=)
-// stays out.
+// carry the path, not the query (redact): the share token of an unlisted
+// item (?t=) stays out.
 func Handler(next http.Handler) http.Handler {
 	return otelhttp.NewHandler(next, "http",
 		otelhttp.WithFilter(func(r *http.Request) bool { return r.URL.Path != "/healthz" && r.URL.Path != "/readyz" }),

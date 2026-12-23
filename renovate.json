@@ -36,6 +36,13 @@
 			"allowedVersions": "<7"
 		},
 		{
+			"description": "Only an override for eslint, which takes 7 and uses the default export 8 dropped",
+			"matchPackageNames": [
+				"cross-spawn"
+			],
+			"allowedVersions": "<8"
+		},
+		{
 			"description": "Android's Gradle, AGP and Kotlin: by hand with Flutter, which supports only certain versions",
 			"matchFileNames": [
 				"app/android/**"

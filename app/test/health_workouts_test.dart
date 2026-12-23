@@ -16,6 +16,7 @@ class FakeHealth implements Health {
     required DateTime startTime,
     required DateTime endTime,
     List<RecordingMethod> recordingMethodsToFilter = const [],
+    int? limit,
   }) async => [
     for (final (i, r) in routes.indexed)
       if (!r.first.timestamp.isBefore(startTime) && r.first.timestamp.isBefore(endTime))

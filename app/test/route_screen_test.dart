@@ -256,7 +256,8 @@ void main() {
     // Closures and areas: a line with how many, the list in a sheet.
     expect(find.text('Sperrungen und Schiessen'), findsOneWidget);
     expect(find.textContaining('Wildruhezone Nummer 0'), findsNothing);
-    expect(find.text('8 anzeigen'), findsOneWidget);
+    // From 20.12. to 30.4. «gilt jetzt» follows the count.
+    expect(find.textContaining('8 anzeigen'), findsOneWidget);
     await tester.ensureVisible(find.textContaining('2 anzeigen'));
     await tester.pump(); // ensureVisible only scrolls
     await tester.tap(find.textContaining('2 anzeigen'));
@@ -268,8 +269,8 @@ void main() {
     );
     await tester.tapAt(const Offset(200, 20)); // beside the sheet
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('8 anzeigen'));
-    await tester.tap(find.text('8 anzeigen'));
+    await tester.ensureVisible(find.textContaining('8 anzeigen'));
+    await tester.tap(find.textContaining('8 anzeigen'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Wildruhezone Nummer 0'), findsOneWidget);
     await tester.tapAt(const Offset(200, 20));

@@ -19,7 +19,7 @@ import (
 func TestHandler(t *testing.T) {
 	spans := tracetest.NewSpanRecorder()
 	prev := otel.GetTracerProvider()
-	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
+	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(redact{}), sdktrace.WithSpanProcessor(spans)))
 	t.Cleanup(func() { otel.SetTracerProvider(prev) })
 
 	var token string

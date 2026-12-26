@@ -49,7 +49,7 @@
 		"eslint-plugin-svelte": "^3.19.0",
 		"globals": "^17.6.0",
 		"html-to-image": "1.11.13",
-		"maplibre-gl": "6.22.0",
+		"maplibre-gl": "6.23.0",
 		"openapi-fetch": "^0.17.0",
 		"openapi-typescript": "^7.13.0",
 		"prettier": "^3.8.3",

@@ -293,7 +293,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, '24.12.2026');
+    // The next 24.12.: the picker takes no day in the past.
+    final now = DateTime.now();
+    final year = now.month == 12 && now.day > 24 ? now.year + 1 : now.year;
+    await tester.enterText(find.byType(TextField).last, '24.12.$year');
     await tester.tap(find.text('OK'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();

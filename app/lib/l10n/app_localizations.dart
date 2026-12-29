@@ -899,6 +899,18 @@ abstract class AppLocalizations {
   /// **'Nach Norden ausrichten'**
   String get mapNorth;
 
+  /// No description provided for @map3dOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelände in 3D zeigen'**
+  String get map3dOn;
+
+  /// No description provided for @map3dOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelände flach zeigen'**
+  String get map3dOff;
+
   /// No description provided for @mapHuts.
   ///
   /// In de, this message translates to:

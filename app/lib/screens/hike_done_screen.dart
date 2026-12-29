@@ -132,14 +132,8 @@ class _HikeDoneScreenState extends State<HikeDoneScreen> with SingleTickerProvid
           final line = widget.summary.line;
           final view = fitLine(line, size.maxWidth, size.maxHeight);
           return MapLibreMap(
-            options: MapOptions(
-              initStyle: swisstopoStyle(widget.api.server),
-              initCenter: Geographic(lon: view.lon, lat: view.lat),
-              initZoom: view.zoom,
-              minZoom: chMinZoom,
-              maxBounds: chMaxBounds,
-            ),
-            onEvent: _tiles.onEvent,
+            options: mapOptions(swisstopoStyle(widget.api.server), view),
+            onIdle: _tiles.onEvent,
             onStyleLoaded: (style) async {
               final draw = !_count.isCompleted;
               await addRouteLine(style, draw ? const [] : line);

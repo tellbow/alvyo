@@ -15,6 +15,10 @@ class PlanSheet extends StatelessWidget {
   /// what they show into the part above it.
   static double cover(BuildContext context) => isWide(context) ? 0 : initial;
 
+  /// The middle of that part. MapLibre refuses a fit whose margins cover
+  /// the camera's focus, by default the middle of the map.
+  static Alignment focus(BuildContext context) => Alignment(0, -cover(context));
+
   /// The map with what floats on it.
   final Widget map;
   final Key panelKey;

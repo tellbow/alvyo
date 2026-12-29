@@ -24,6 +24,7 @@ import '../place_search.dart';
 import '../planner.dart';
 import '../planner_help.dart';
 import '../route_layers.dart';
+import '../terrain.dart';
 import 'plan_sheet.dart';
 import 'route_screen.dart';
 
@@ -232,7 +233,7 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
   void _showWays() {
     final ways = _legDrag?.ways ?? const [];
     final data = _waysJson([for (final w in ways) w.way], near: ways.indexWhere((w) => w.index == _inReach));
-    _style?.updateGeoJsonSource(id: 'plan-alts', data: data).catchError((_) {});
+    _style?.sources.updateGeoJsonData('plan-alts', .text(data)).catchError((_) {});
   }
 
   /// Let go on another way: the leg takes it, through where it differs most
@@ -250,7 +251,7 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
     _inReach = null;
     _waysOnScreen.clear();
     if (!mounted) return;
-    _style?.updateGeoJsonSource(id: 'plan-alts', data: _waysJson(const [])).catchError((_) {});
+    _style?.sources.updateGeoJsonData('plan-alts', .text(_waysJson(const []))).catchError((_) {});
     if (drag == null || map == null || drag.leg + 1 >= _planner.points.length) return _placeHandles();
     if (hit != null) {
       final rest = [
@@ -286,11 +287,8 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
     // The point follows the finger; the legs wait for the drop.
     final where = _map?.toLngLat(at);
     if (where != null) {
-      _style
-          ?.updateGeoJsonSource(
-            id: 'plan-points',
-            data: _pointsJson(moved: (index: index, lon: where.lon, lat: where.lat)),
-          )
+      _style?.sources
+          .updateGeoJsonData('plan-points', .text(_pointsJson(moved: (index: index, lon: where.lon, lat: where.lat))))
           .catchError((_) {});
     }
   }
@@ -316,40 +314,32 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
     return _mapLibre(view);
   }
 
+  /// Adds a point, once the layers are there: before, it could not be drawn.
+  /// A tap on a hut opens its sheet instead.
+  Future<void> _tap(MapEventClick e) async {
+    final map = _map;
+    if (map == null || _style == null) return;
+    final hut = await underFinger(map, e.screenPoint, ['places']);
+    if (mounted && hut.isEmpty) _planner.add(e.point.lon, e.point.lat);
+  }
+
   Widget _mapLibre(({double lon, double lat, double zoom}) view) => MapLibreMap(
-    options: MapOptions(
-      initStyle: swisstopoStyle(widget.api.server),
-      initCenter: Geographic(lon: view.lon, lat: view.lat),
-      initZoom: view.zoom,
-      minZoom: chMinZoom,
-      maxBounds: chMaxBounds,
-    ),
-    onEvent: (e) {
+    options: mapOptions(swisstopoStyle(widget.api.server), view),
+    onMapCreated: (c) => _places.map = _map = c,
+    onCameraMoveEnd: _places.onEvent,
+    onClick: (e) {
       _places.onEvent(e);
-      switch (e) {
-        case MapEventMapCreated(:final mapController):
-          _map = mapController;
-        case MapEventMoveCamera() || MapEventCameraIdle():
-          _placeHandles();
-        // Once the layers are there: before, a point could not be drawn.
-        case MapEventClick(:final point, :final screenPoint) when _style != null:
-          // A tap on a hut opens its sheet instead.
-          final hut = _map?.featuresInRect(Rect.fromCircle(center: screenPoint, radius: 16), layerIds: ['places']);
-          if (hut == null || hut.isEmpty) _planner.add(point.lon, point.lat);
-        default:
-      }
+      _tap(e);
     },
     onStyleLoaded: (style) async {
       await _places.addTo(style);
-      await showMyLocation(_map);
       // The other ways while a leg is dragged, under the route.
-      await style.addSource(GeoJsonSource(id: 'plan-alts', data: _waysJson(const [])));
-      await style.addLayer(
-        const LineStyleLayer(
-          id: 'plan-alts',
-          sourceId: 'plan-alts',
+      await style.sources.add(GeoJsonSource.data(id: 'plan-alts', data: .text(_waysJson(const []))));
+      await style.layers.add(
+        StyleLayer.fromJson(const {
+          'type': 'line', 'id': 'plan-alts', 'source': 'plan-alts',
           // As on the website (RouteLayers.svelte).
-          paint: {
+          'paint': {
             'line-color': '#0e7490',
             'line-width': [
               'case',
@@ -364,32 +354,35 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
               0.45,
             ],
           },
-          layout: {'line-cap': 'round', 'line-join': 'round'},
-        ),
+          'layout': {'line-cap': 'round', 'line-join': 'round'},
+        }),
       );
-      await style.addSource(GeoJsonSource(id: 'plan-line', data: _lineJson()));
-      await style.addLayer(
-        const LineStyleLayer(
-          id: 'plan-casing',
-          sourceId: 'plan-line',
-          paint: {'line-color': '#ffffff', 'line-width': 7},
-          layout: {'line-cap': 'round', 'line-join': 'round'},
-        ),
+      await style.sources.add(GeoJsonSource.data(id: 'plan-line', data: .text(_lineJson())));
+      await style.layers.add(
+        StyleLayer.fromJson(const {
+          'type': 'line',
+          'id': 'plan-casing',
+          'source': 'plan-line',
+          'paint': {'line-color': '#ffffff', 'line-width': 7},
+          'layout': {'line-cap': 'round', 'line-join': 'round'},
+        }),
       );
-      await style.addLayer(
-        const LineStyleLayer(
-          id: 'plan-route',
-          sourceId: 'plan-line',
-          paint: {'line-color': '#7e22ce', 'line-width': 4},
-          layout: {'line-cap': 'round', 'line-join': 'round'},
-        ),
+      await style.layers.add(
+        StyleLayer.fromJson(const {
+          'type': 'line',
+          'id': 'plan-route',
+          'source': 'plan-line',
+          'paint': {'line-color': '#7e22ce', 'line-width': 4},
+          'layout': {'line-cap': 'round', 'line-join': 'round'},
+        }),
       );
-      await style.addSource(GeoJsonSource(id: 'plan-points', data: _pointsJson()));
-      await style.addLayer(
-        const CircleStyleLayer(
-          id: 'plan-points',
-          sourceId: 'plan-points',
-          paint: {
+      await style.sources.add(GeoJsonSource.data(id: 'plan-points', data: .text(_pointsJson())));
+      await style.layers.add(
+        StyleLayer.fromJson(const {
+          'type': 'circle',
+          'id': 'plan-points',
+          'source': 'plan-points',
+          'paint': {
             'circle-radius': 7,
             'circle-color': [
               'match',
@@ -403,21 +396,33 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
             'circle-stroke-color': '#ffffff',
             'circle-stroke-width': 2,
           },
-        ),
+        }),
       );
       await addProfilePoint(style);
       _style = style;
       _placeHandles();
     },
-    children: const [Positioned(top: 116, right: 12, child: NorthButton())],
+    children: [
+      const MyLocationDot(),
+      const Positioned(top: 168, right: 12, child: NorthButton()),
+      // Built with every view the map shows: in 3D points also move on the
+      // screen without the camera, as the terrain loads.
+      Builder(
+        builder: (context) {
+          CameraPosition.maybeOf(context);
+          WidgetsBinding.instance.addPostFrameCallback((_) => _placeHandles());
+          return const SizedBox.shrink();
+        },
+      ),
+    ],
   );
 
   /// The sources exist once the style has loaded; updating one before crashes.
   void _draw() {
     final style = _style;
     if (style == null) return;
-    style.updateGeoJsonSource(id: 'plan-line', data: _lineJson()).catchError((_) {});
-    style.updateGeoJsonSource(id: 'plan-points', data: _pointsJson()).catchError((_) {});
+    style.sources.updateGeoJsonData('plan-line', .text(_lineJson())).catchError((_) {});
+    style.sources.updateGeoJsonData('plan-points', .text(_pointsJson())).catchError((_) {});
   }
 
   String _lineJson() => jsonEncode({
@@ -484,31 +489,42 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
   }
 
   /// A searched place: added, and the map goes there.
-  void _pick(FoundPlace p) {
+  Future<void> _pick(FoundPlace p) async {
     _planner.add(p.lon, p.lat, name: p.name);
+    // Under the search page's keyboard the map is only a strip, too low for
+    // the margins below: MapLibre refuses the fit.
+    final view = View.of(context);
+    do {
+      await WidgetsBinding.instance.endOfFrame;
+    } while (mounted && view.viewInsets.bottom > 0);
     final map = _map;
-    if (map == null) return;
+    if (map == null || !mounted) return;
     // From the second point on all of them, above the panel: the line in
     // view, to drag it.
     final points = _planner.points;
     if (points.length > 1) {
-      // Not the map's size: under the search page with its keyboard the
-      // planner is only a strip.
       final panel = MediaQuery.sizeOf(context).height * PlanSheet.cover(context);
       map
-          .fitBounds(
-            bounds: LngLatBounds.fromPoints([for (final q in points) Geographic(lon: q.lon, lat: q.lat)]),
-            padding: EdgeInsets.fromLTRB(48, 48, 48, 48 + panel),
+          .animateCamera(
+            .points(
+              [for (final q in points) Geographic(lon: q.lon, lat: q.lat)],
+              margin: EdgeInsets.fromLTRB(48, 48, 48, 48 + panel),
+              focus: PlanSheet.focus(context),
+            ),
+            animation: const .fly(),
           )
-          .catchError((_) {});
+          .ignore();
       return;
     }
     map
         .animateCamera(
-          center: Geographic(lon: p.lon, lat: p.lat),
-          zoom: max(map.getCamera().zoom, 12),
+          .position(
+            center: Geographic(lon: p.lon, lat: p.lat),
+            zoom: max(map.getCamera().zoom, 12),
+          ),
+          animation: const .fly(),
         )
-        .catchError((_) {});
+        .ignore();
   }
 
   LonLat? _near() {
@@ -664,6 +680,7 @@ class _PlannerScreenState extends State<PlannerScreen> with ReportsPlace<Planner
             Positioned(top: 12, left: 12, right: 64, child: MapCorner(places: _places)),
             const Positioned(top: 12, right: 12, child: PlaceLayerButton()),
             Positioned(top: 64, right: 12, child: MyLocationButton(map: () => _map)),
+            Positioned(top: 116, right: 12, child: TerrainButton(terrain: _places.terrain)),
           ],
         ),
         panelKey: const Key('planner-panel'),

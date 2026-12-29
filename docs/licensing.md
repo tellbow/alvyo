@@ -28,11 +28,11 @@ terms change, so check again when a source's use changes.
   plugins). Only in tests, so in no binary or app: `pgregory.net/rapid`
   (MPL-2.0, checked 2026-10-19). The fonts are OFL-1.1; the app ships their license texts and
   shows them on its license page with every package's. The Android app
-  adds Gradle libraries `make licenses` does not list: MapLibre Native
-  (BSD-2-Clause), AndroidX and Google's (Apache-2.0), and Google's
+  adds Gradle libraries `make licenses` does not list: AndroidX and
+  Google's (Apache-2.0), and Google's
   `desugar_jdk_libs` (parts of OpenJDK, GPL-2.0 with the Classpath
   Exception: allowed in an AGPL app, credited in NOTICE; checked
-  2026-10-12 on its Maven POM). The ktlint Gradle plugin (MIT) only builds.
+  2026-10-12 on its Maven POM).
   Google Analytics in the app (2026-10-25): `firebase_core` and
   `firebase_analytics` are BSD-3-Clause, the Firebase iOS SDK Apache-2.0
   (Swift Package Manager), but Google's measurement code inside them
@@ -58,7 +58,7 @@ terms change, so check again when a source's use changes.
 | opentransportdata.swiss (OJP) | connections | [Terms](https://opentransportdata.swiss/en/terms-of-use/): cite «opentransportdata.swiss»; keep within the key's quota (higher volumes need a paid contract); misuse blocks the key | under every connection list, About pages |
 | BAV: list of stops | stops | OGD, source required | About pages |
 | OpenStreetMap (Geofabrik extracts) | routing graph, huts, accommodation, places, points of interest, the peak pack's summits | [ODbL](https://www.openstreetmap.org/copyright); [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines): «© OpenStreetMap contributors» linked to /copyright, visible without a tap (may collapse after interaction); databases derived from it and used publicly must be offered under the ODbL — Alvyo's are made by the public scripts in `infra/data-import` | every map on the website (attribution control, linked), `MapCredit` in the app, print sheet (with the address), OG images, GPX metadata, the peak camera, About pages |
-| Mapterhorn terrain tiles | 3D terrain, the peak pack's height grid | [attribution](https://mapterhorn.com/attribution); sources per region (Copernicus GLO-30, swissALTI3D, neighbouring countries' models: mostly CC BY 4.0 and open government licences) | the 3D map's attribution, the peak camera, About pages, NOTICE |
+| Mapterhorn terrain tiles | 3D terrain, the peak pack's height grid | [attribution](https://mapterhorn.com/attribution); sources per region (Copernicus GLO-30, swissALTI3D, neighbouring countries' models: mostly CC BY 4.0 and open government licences) | the 3D map's attribution (website and app), the peak camera, About pages, NOTICE |
 | AWS Terrain Tiles (Mapzen, skadi) | heights in the GraphHopper graph (reach areas) | [Mapzen attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md): EU-DEM («produced using Copernicus data and information funded by the European Union»), SRTM (USGS) | the reach areas' attribution, About pages, NOTICE |
 | Google Analytics | page views; in the app (Firebase, the same property) the kinds of screens opened | [Terms](https://marketingplatform.google.com/about/analytics/terms/us/) (checked 2026-10-25, free, apps through the SDK too): disclose its use and how it collects data, including device identifiers, in the privacy policy; consent where the law requires it; nothing Google could recognise as personal. [Firebase terms](https://firebase.google.com/terms) (2026-09-24) accepted in the console. Website: cookies only after consent; app: nothing sent before consent, no advertising id (`FirebaseAnalyticsCore`, `FIREBASE_ANALYTICS_WITHOUT_ADID`), the analytics id deleted on refusal | About page (privacy), the app's consent sheet; App Store privacy labels: Usage Data and Identifiers, not linked, no tracking |
 | Google and Apple sign-in | optional login | provider terms; Google's [branding guidelines](https://developers.google.com/identity/branding-guidelines) (checked 2026-11-04) for its button in the Android app: the unchanged «G» from its asset bundle, its colours and gaps; Apple requires Sign in with Apple in the app when another provider is offered there (guideline 4.8), its tokens revoked when an account is deleted (5.1.1(v)), and its button as Apple designs it | privacy text |

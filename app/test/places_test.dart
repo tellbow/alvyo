@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'recording_style.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -8,7 +10,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:maplibre/maplibre.dart';
 import 'package:alvyo/api.dart';
 import 'package:alvyo/l10n/app_localizations.dart';
 import 'package:alvyo/l10n/app_localizations_de.dart';
@@ -48,7 +49,7 @@ void main() {
     // points show whatever is switched there (feedback issue 1).
     final s = PlaceSettings()..pois.value = {'water'};
     final layer = PlaceLayer(Api('http://test'), onTap: (_) {}, settings: s);
-    final style = _Style();
+    final style = RecordingStyle(places: false);
     await layer.addAlong(style, [
       for (final (kind, m) in [('restaurant', 10), ('water', 20), ('picnic', 30)])
         Poi.fromJson({
@@ -280,20 +281,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked?.name, 'Weisstannen');
   });
-}
-
-/// The sources a layer adds and updates, by id; the rest does nothing.
-class _Style implements StyleController {
-  final data = <String, String>{};
-
-  @override
-  Future<void> addSource(Source source) async {
-    if (source is GeoJsonSource) data[source.id] = source.data;
-  }
-
-  @override
-  Future<void> updateGeoJsonSource({required String id, required String data}) async => this.data[id] = data;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }

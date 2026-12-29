@@ -13,16 +13,13 @@ class _Map extends Fake implements MapController {
   final turnedTo = <double?>[];
 
   @override
-  Future<void> animateCamera({
-    Geographic? center,
-    double? zoom,
-    double? bearing,
-    double? pitch,
-    Duration nativeDuration = const Duration(seconds: 2),
-    double webSpeed = 1.2,
-    Duration? webMaxDuration,
-    EdgeInsets padding = EdgeInsets.zero,
-  }) async => turnedTo.add(bearing);
+  Future<CameraAnimationResult> animateCamera(
+    CameraUpdate update, {
+    CameraAnimation animation = const CameraAnimation.ease(),
+  }) async {
+    turnedTo.add((update as CameraUpdatePosition).bearing);
+    return CameraAnimationResult.completed;
+  }
 }
 
 void main() {
@@ -41,7 +38,12 @@ void main() {
         home: Scaffold(
           body: MapLibreInheritedModel(
             mapController: map,
-            mapCamera: MapCamera(center: Geographic(lon: 8.23, lat: 46.8), zoom: 8, bearing: bearing, pitch: 0),
+            cameraPosition: CameraPosition(
+              center: Geographic(lon: 8.23, lat: 46.8),
+              zoom: 8,
+              bearing: bearing,
+              pitch: 0,
+            ),
             child: const NorthButton(),
           ),
         ),

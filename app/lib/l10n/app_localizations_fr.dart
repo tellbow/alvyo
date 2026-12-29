@@ -461,6 +461,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapNorth => 'Réorienter vers le nord';
 
   @override
+  String get map3dOn => 'Afficher le relief en 3D';
+
+  @override
+  String get map3dOff => 'Afficher le relief à plat';
+
+  @override
   String get mapHuts => 'Cabanes';
 
   @override

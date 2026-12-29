@@ -18,3 +18,12 @@ Future<void> logInIfAsked(WidgetTester tester, {String server = 'http://localhos
   await tester.enterText(find.byKey(const Key('password')), 'sehr-geheim-123');
   await tester.tap(find.byKey(const Key('submit')));
 }
+
+/// Lets the app run for [time], drawing all along: one long pump draws a
+/// single frame, and transitions stand still halfway.
+Future<void> run(WidgetTester tester, Duration time) async {
+  final end = DateTime.now().add(time);
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}

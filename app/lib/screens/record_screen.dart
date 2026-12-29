@@ -19,6 +19,7 @@ import '../north_button.dart';
 import '../offline/packs.dart';
 import '../place_layer.dart';
 import '../route_layers.dart';
+import '../terrain.dart';
 import 'navigate_screen.dart';
 import 'route_screen.dart';
 import 'tiles.dart';
@@ -127,22 +128,15 @@ class _RecordScreenState extends State<RecordScreen> {
   late final Widget _mapView =
       widget.map ??
       MapLibreMap(
-        options: MapOptions(
-          initStyle: swisstopoStyle(widget.api.server),
-          initCenter: const Geographic(lon: 8.23, lat: 46.8),
-          initZoom: 7,
-          minZoom: chMinZoom,
-          maxBounds: chMaxBounds,
-        ),
-        onMapCreated: (c) => _map = c,
+        options: mapOptions(swisstopoStyle(widget.api.server), (lon: 8.23, lat: 46.8, zoom: 7)),
+        onMapCreated: (c) => _places.map = _map = c,
         onStyleLoaded: _onStyle,
-        onEvent: (e) {
-          _places.onEvent(e);
-          if (e is MapEventStartMoveCamera && e.reason == CameraChangeReason.apiGesture && _follow) {
-            setState(() => _follow = false);
-          }
+        onCameraMoveEnd: _places.onEvent,
+        onClick: _places.onEvent,
+        onCameraMoveStart: (e) {
+          if (e.reason == CameraChangeReason.gesture && _follow) setState(() => _follow = false);
         },
-        children: const [Positioned(top: 64, right: 12, child: NorthButton())],
+        children: const [Positioned(top: 116, right: 12, child: NorthButton())],
       );
 
   @override
@@ -281,17 +275,19 @@ class _RecordScreenState extends State<RecordScreen> {
       _gps = null;
     });
     _toWatch();
-    await _style?.updateGeoJsonSource(id: 'me', data: positionJson(fix.lon, fix.lat));
-    if (rec != null) await _style?.updateGeoJsonSource(id: 'route', data: lineJson(_track()));
+    await _style?.sources.updateGeoJsonData('me', .text(positionJson(fix.lon, fix.lat)));
+    if (rec != null) await _style?.sources.updateGeoJsonData('route', .text(lineJson(_track())));
     if (_follow) {
-      // The next position or a gesture can cut it short (Android then fails it).
-      await _map
+      // The next position or a gesture can cut it short.
+      _map
           ?.animateCamera(
-            center: Geographic(lon: fix.lon, lat: fix.lat),
-            zoom: _followZoom,
-            nativeDuration: const Duration(milliseconds: 400),
+            .position(
+              center: Geographic(lon: fix.lon, lat: fix.lat),
+              zoom: _followZoom,
+            ),
+            animation: .ease(duration: const Duration(milliseconds: 400)),
           )
-          .catchError((_) {});
+          .ignore();
     }
   }
 
@@ -403,6 +399,7 @@ class _RecordScreenState extends State<RecordScreen> {
                   _mapView,
                   Positioned(top: 12, left: 12, right: 64, child: MapCorner(places: _places)),
                   const Positioned(top: 12, right: 12, child: PlaceLayerButton()),
+                  Positioned(top: 64, right: 12, child: TerrainButton(terrain: _places.terrain)),
                   if (!_follow && _fix != null)
                     Positioned(
                       right: 12,
@@ -415,11 +412,13 @@ class _RecordScreenState extends State<RecordScreen> {
                           final f = _fix!;
                           _map
                               ?.animateCamera(
-                                center: Geographic(lon: f.lon, lat: f.lat),
-                                zoom: _followZoom,
-                                nativeDuration: const Duration(milliseconds: 400),
+                                .position(
+                                  center: Geographic(lon: f.lon, lat: f.lat),
+                                  zoom: _followZoom,
+                                ),
+                                animation: .ease(duration: const Duration(milliseconds: 400)),
                               )
-                              .catchError((_) {});
+                              .ignore();
                         },
                         child: const Icon(Icons.my_location),
                       ),

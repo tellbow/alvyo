@@ -95,11 +95,11 @@ class SnowController {
       if (style == null || c == null || tiles == null || !on || _shown == tiles) return;
       try {
         if (_shown != null) {
-          await style.removeLayer(_id);
-          await style.removeSource(_id);
+          await style.layers.remove(_id);
+          await style.sources.remove(_id);
         }
-        await style.addSource(
-          RasterSource(
+        await style.sources.add(
+          RasterSource.tiles(
             id: _id,
             tiles: ['${api.server}$tiles'],
             tileSize: 256,
@@ -108,10 +108,7 @@ class SnowController {
             attribution: c.attribution,
           ),
         );
-        await style.addLayer(
-          RasterStyleLayer(id: _id, sourceId: _id),
-          belowLayerId: _below,
-        );
+        await style.layers.add(StyleLayer.fromJson({'type': 'raster', 'id': _id, 'source': _id}), belowLayerId: _below);
         _shown = tiles;
       } on Object {
         // the map went away meanwhile
@@ -124,8 +121,8 @@ class SnowController {
       final style = _style;
       if (style == null || _shown == null) return;
       try {
-        await style.removeLayer(_id);
-        await style.removeSource(_id);
+        await style.layers.remove(_id);
+        await style.sources.remove(_id);
       } on Object {
         // the map went away meanwhile
       }

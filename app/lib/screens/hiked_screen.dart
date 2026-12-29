@@ -82,12 +82,12 @@ class _HikedScreenState extends State<HikedScreen> {
       }
       if (!mounted) return;
       setState(() => _hiked = hiked);
-      await _style?.updateGeoJsonSource(id: 'hiked', data: _geojson());
+      await _style?.sources.updateGeoJsonData('hiked', .text(_geojson()));
       final points = _points;
       if (points.length >= 2) {
-        await _map?.fitBounds(
-          bounds: LngLatBounds.fromPoints([for (final p in points) Geographic(lon: p[0], lat: p[1])]),
-          padding: const EdgeInsets.all(48),
+        await _map?.animateCamera(
+          .points([for (final p in points) Geographic(lon: p[0], lat: p[1])], margin: const EdgeInsets.all(48)),
+          animation: const .fly(),
         );
       }
     } catch (e) {
@@ -123,19 +123,13 @@ class _HikedScreenState extends State<HikedScreen> {
     ),
   );
 
-  void _onEvent(MapEvent e) {
-    switch (e) {
-      case MapEventMapCreated(:final mapController):
-        _map = mapController;
-      case MapEventClick(:final screenPoint):
-        // Someone else's lines lead nowhere.
-        final map = _map, items = _hiked?.items;
-        if (map == null || items == null) return;
-        final found = map.featuresInRect(Rect.fromCircle(center: screenPoint, radius: 16), layerIds: ['hiked-line']);
-        final i = (found.firstOrNull?.properties['i'] as num?)?.toInt();
-        if (i != null && i < items.length) _open(items[i]);
-      default:
-    }
+  Future<void> _tap(Offset at) async {
+    // Someone else's lines lead nowhere.
+    final map = _map, items = _hiked?.items;
+    if (map == null || items == null) return;
+    final found = await underFinger(map, at, ['hiked-line']);
+    final i = (found.firstOrNull?.properties['i'] as num?)?.toInt();
+    if (mounted && i != null && i < items.length) _open(items[i]);
   }
 
   Widget _mapView() =>
@@ -144,25 +138,21 @@ class _HikedScreenState extends State<HikedScreen> {
         builder: (context, size) {
           final view = fitLine(_points, size.maxWidth, size.maxHeight);
           return MapLibreMap(
-            options: MapOptions(
-              initStyle: swisstopoStyle(widget.api.server),
-              initCenter: Geographic(lon: view.lon, lat: view.lat),
-              initZoom: view.zoom,
-              minZoom: chMinZoom,
-              maxBounds: chMaxBounds,
-            ),
-            onEvent: _onEvent,
+            options: mapOptions(swisstopoStyle(widget.api.server), view),
+            onMapCreated: (c) => _map = c,
+            onClick: (e) => _tap(e.screenPoint),
             onStyleLoaded: (style) async {
               _style = style;
-              await style.addSource(GeoJsonSource(id: 'hiked', data: _geojson()));
+              await style.sources.add(GeoJsonSource.data(id: 'hiked', data: .text(_geojson())));
               // See-through without a casing: paths walked more often get darker.
-              await style.addLayer(
-                LineStyleLayer(
-                  id: 'hiked-line',
-                  sourceId: 'hiked',
-                  paint: {'line-color': stageColors.first, 'line-width': 4, 'line-opacity': 0.6},
-                  layout: const {'line-cap': 'round', 'line-join': 'round'},
-                ),
+              await style.layers.add(
+                StyleLayer.fromJson({
+                  'type': 'line',
+                  'id': 'hiked-line',
+                  'source': 'hiked',
+                  'paint': {'line-color': stageColors.first, 'line-width': 4, 'line-opacity': 0.6},
+                  'layout': const {'line-cap': 'round', 'line-join': 'round'},
+                }),
               );
             },
             children: const [Positioned(top: 8, right: 8, child: NorthButton())],

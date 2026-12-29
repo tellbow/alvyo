@@ -459,6 +459,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapNorth => 'Reset bearing to north';
 
   @override
+  String get map3dOn => 'Show the terrain in 3D';
+
+  @override
+  String get map3dOff => 'Show the terrain flat';
+
+  @override
   String get mapHuts => 'Huts';
 
   @override

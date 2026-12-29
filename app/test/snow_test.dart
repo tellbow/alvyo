@@ -1,10 +1,11 @@
 import 'dart:convert';
 
+import 'recording_style.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:maplibre/maplibre.dart';
 import 'package:alvyo/api.dart';
 import 'package:alvyo/l10n/app_localizations.dart';
 import 'package:alvyo/snow.dart';
@@ -22,24 +23,6 @@ Map<String, dynamic> _cover({String? date = '2026-10-18'}) => {
   ],
   'attribution': "Generated using European Union's Copernicus Land Monitoring Service information",
 };
-
-/// Records what is done to the map's style.
-class _Style implements StyleController {
-  final calls = <String>[];
-
-  @override
-  dynamic noSuchMethod(Invocation i) {
-    final arg = i.positionalArguments.firstOrNull;
-    final what = switch (arg) {
-      RasterSource(:final id, :final tiles) => 'source $id ${tiles?.single}',
-      RasterStyleLayer(:final id, :final sourceId) => '$id on $sourceId below ${i.namedArguments[#belowLayerId]}',
-      final String id => id,
-      _ => '',
-    };
-    calls.add('${i.memberName.toString().split('"')[1]} $what');
-    return Future<void>.value();
-  }
-}
 
 SnowController _controller(ValueNotifier<Set<String>> overlays, Map<String, dynamic> cover) => SnowController(
   Api(
@@ -62,14 +45,14 @@ void main() {
   test('the day\'s tiles below the places while on; switched off, they go', () async {
     final overlays = ValueNotifier<Set<String>>({});
     final c = _controller(overlays, _cover());
-    final style = _Style();
+    final style = RecordingStyle();
     c.attach(style, below: 'places');
     expect(style.calls, isEmpty);
 
     overlays.value = {'snow'};
     await pumpEventQueue();
     expect(style.calls, [
-      'addSource source snow https://alvyo.test/api/v1/weather/snow/2026-10-18/{z}/{x}/{y}/tile.png',
+      'addSource snow https://alvyo.test/api/v1/weather/snow/2026-10-18/{z}/{x}/{y}/tile.png',
       'addLayer snow on snow below places',
     ]);
 
@@ -114,7 +97,7 @@ void main() {
   testWidgets('no day yet: says so, draws nothing', (tester) async {
     final overlays = ValueNotifier<Set<String>>({'snow'});
     final c = _controller(overlays, _cover(date: null));
-    final style = _Style();
+    final style = RecordingStyle();
     c.attach(style, below: 'places');
     await tester.pumpWidget(_app(SnowBar(controller: c)));
     await tester.pumpAndSettle();

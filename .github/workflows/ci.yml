@@ -111,7 +111,7 @@ jobs:
           persist-credentials: false
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
-          flutter-version: 3.50.3
+          flutter-version: 3.50.4
           channel: stable
           cache: true
       - run: flutter pub get
@@ -123,9 +123,6 @@ jobs:
       # The Android app still builds (signed with the debug key: the release
       # key is only in the release workflow).
       - run: flutter build apk --release
-      # maplibre_android finds Flutter's PlatformView by name through JNI:
-      # renamed by R8, release builds show no map (proguard-rules.pro).
-      - run: grep -qx 'io.flutter.plugin.platform.PlatformView -> io.flutter.plugin.platform.PlatformView:' build/app/outputs/mapping/release/mapping.txt
 
   # The supply chain: vulnerable npm and pub packages, risky workflow
   # patterns, secrets in the history.

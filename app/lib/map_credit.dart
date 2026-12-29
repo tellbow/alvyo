@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,18 +12,22 @@ import 'snow.dart';
 /// (its paths, huts and the routes computed on them), and the federal
 /// offices of the overlays that are on. A tap lists every source.
 class MapCredit extends StatelessWidget {
-  const MapCredit({super.key, this.settings});
+  const MapCredit({super.key, this.settings, this.terrain});
 
   /// The overlays shown; [PlaceSettings.instance] by default.
   final PlaceSettings? settings;
 
-  /// The credit line for [overlays].
-  static String text(Set<String> overlays) => [
+  /// Whether the map shows its terrain in 3D.
+  final ValueListenable<bool>? terrain;
+
+  /// The credit line for [overlays], in 3D with the [terrain]'s.
+  static String text(Set<String> overlays, {bool terrain = false}) => [
     '© swisstopo',
     '© OpenStreetMap',
     if (overlays.contains('wanderland')) '© ASTRA, SchweizMobil',
     if (overlays.contains('wildruhezonen') || overlays.contains('jagdbanngebiete')) '© BAFU',
     if (overlays.contains('snow')) 'Copernicus (EU)',
+    if (terrain) '© Mapterhorn',
   ].join(' · ');
 
   @override
@@ -61,9 +66,10 @@ class MapCredit extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: ValueListenableBuilder(
-                valueListenable: overlays,
-                builder: (context, on, _) => Text(text(on), style: theme.textTheme.labelSmall),
+              child: ListenableBuilder(
+                listenable: Listenable.merge([overlays, terrain]),
+                builder: (context, _) =>
+                    Text(text(overlays.value, terrain: terrain?.value ?? false), style: theme.textTheme.labelSmall),
               ),
             ),
           ),
@@ -89,7 +95,7 @@ class MapCorner extends StatelessWidget {
       const SizedBox(height: 4),
       SnowBar(controller: places.snow),
       const SizedBox(height: 4),
-      const MapCredit(),
+      MapCredit(terrain: places.terrain.on),
     ],
   );
 }

@@ -144,8 +144,8 @@ class PrecipController {
       if (_shown == id) return;
       try {
         if (!_sources.contains(id)) {
-          await style.addSource(
-            ImageSource(
+          await style.sources.add(
+            ImageSource.url(
               id: id,
               url: '${api.server}${f.url}',
               coordinates: LngLatQuad(
@@ -158,16 +158,21 @@ class PrecipController {
           );
           _sources.add(id);
         }
-        if (_shown != null) await style.removeLayer(_layer);
-        await style.addLayer(
-          RasterStyleLayer(id: _layer, sourceId: id, paint: const {'raster-opacity': 0.8, 'raster-fade-duration': 0}),
+        if (_shown != null) await style.layers.remove(_layer);
+        await style.layers.add(
+          StyleLayer.fromJson({
+            'type': 'raster',
+            'id': _layer,
+            'source': id,
+            'paint': const {'raster-opacity': 0.8, 'raster-fade-duration': 0},
+          }),
           belowLayerId: _below,
         );
         _shown = id;
         // Pictures that left the timeline.
         final wanted = {for (final f in t.frames) 'precip-${f.url.hashCode}'};
         for (final old in _sources.where((s) => !wanted.contains(s)).toList()) {
-          await style.removeSource(old);
+          await style.sources.remove(old);
           _sources.remove(old);
         }
       } on Object {
@@ -181,9 +186,9 @@ class PrecipController {
       final style = _style;
       if (style == null) return;
       try {
-        if (_shown != null) await style.removeLayer(_layer);
+        if (_shown != null) await style.layers.remove(_layer);
         for (final s in _sources) {
-          await style.removeSource(s);
+          await style.sources.remove(s);
         }
       } on Object {
         // the map went away meanwhile

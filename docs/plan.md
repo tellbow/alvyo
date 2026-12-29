@@ -440,11 +440,12 @@ on 2026-10-05, 62 on 2026-10-05, 66 on 2026-10-07 (from issue 17), 67 on
     Only what is not over; highlighted on today or a planned day. From
     geo.admin, kept for an hour. Website and app.
 
-36. **3D.** A button on the website's maps shows the terrain in 3D (seen
-    from the side; flat and from above again with the same button), also
-    after changing the base map. The terrain comes from Mapterhorn's open
-    terrain tiles (swissALTI3D among their sources) through the tile cache,
-    like swisstopo's tiles. Not in the app.
+36. **3D.** A button on the maps of the website and the app shows the
+    terrain in 3D (seen from the side; flat and from above again with the
+    same button), also after changing the base map. The terrain comes from
+    Mapterhorn's open terrain tiles (swissALTI3D among their sources)
+    through the tile cache, like swisstopo's tiles; the app needs a
+    connection for it, also on an offline map.
 
 32. **Weather.** MeteoSwiss's local forecast (open data, for every
     postcode, weather station and selected mountain point), loaded once an
@@ -1080,7 +1081,7 @@ on 2026-10-05, 62 on 2026-10-05, 66 on 2026-10-07 (from issue 17), 67 on
 
 14 was added on 2026-09-24 from a survey of Komoot, AllTrails,
 Outdooractive, SchweizMobil, the swisstopo app and others, and waits for
-Garmin. 44 is from the project owner on 2026-09-29, 89 on 2026-12-09.
+Garmin. 89 is from the project owner on 2026-12-09.
 
 #### 89. Starting points for a summit («Hierher», started)
 
@@ -1153,8 +1154,8 @@ camera move cut short by the next position skipped the rest of it
 (progress, warning, spoken turn).
 Found on 2026-10-18 (feedback issues 10, 11, 18): release builds showed
 no map on «Planen» (R8 renamed Flutter's PlatformView, which
-maplibre_android finds by name through JNI; kept in `proguard-rules.pro`,
-checked in CI); «Standort erlauben» on «Entdecken» did nothing when the
+maplibre_android found by name through JNI; since maplibre 0.5 the plugin
+brings its own rules); «Standort erlauben» on «Entdecken» did nothing when the
 location was allowed but not found yet, or refused for good (Android asks
 twice at most): it says which and opens the settings where only they help.
 
@@ -1217,13 +1218,6 @@ Open: the manual tests on a real Watch ([manual-tests.md](manual-tests.md)). Lat
 watch on its own (its GPS and a workout, a route sent to it for offline
 use); Wear OS (a Kotlin/Compose app, Health Connect import first, 72);
 Garmin (14).
-
-#### 44. 3D in the app (waits for maplibre 0.5)
-
-The terrain in 3D as on the website (36). MapLibre Native for iOS (6.29,
-under the Flutter plugin) has hillshading but no 3D terrain; the plugin's
-0.5 (2026-12-22, on the new engine mln-rs) names 3D terrain on every
-platform. It needs the app's map code migrated from 0.3 first.
 
 #### 14. Routes to Garmin devices (deferred)
 

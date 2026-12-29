@@ -9,6 +9,7 @@ import 'package:alvyo/api.dart';
 import 'package:alvyo/main.dart';
 
 import 'login.dart';
+import 'offline_test.dart' show tapAboveBar;
 
 /// Against a local dev server with the demo account and the places imported
 /// (`make places-import`): plans Sargans → Weisstannen by search, saves it
@@ -25,21 +26,30 @@ void main() {
     }
   }
 
+  /// A new install explains the planner first; the search is below that.
+  Future<void> hideHelp(WidgetTester tester) async {
+    await waitFor(tester, find.byKey(const Key('planner-panel')));
+    await run(tester, const Duration(seconds: 2));
+    final hide = find.byKey(const Key('planner-help-hide'));
+    if (hide.evaluate().isNotEmpty) await tester.tap(hide);
+  }
+
   testWidgets('plan a route by search, save it and open it', (tester) async {
     await tester.pumpWidget(const AlvyoApp());
-    await tester.pump(const Duration(seconds: 1));
+    await run(tester, const Duration(seconds: 1));
     await logInIfAsked(tester);
     await waitFor(tester, find.byKey(const Key('tab-plan')));
     await tester.tap(find.byKey(const Key('tab-plan'))); // Tagestour first
+    await hideHelp(tester);
     await waitFor(tester, find.byKey(const Key('place-search-open')));
 
     for (final q in ['Sargans', 'Weisstannen']) {
-      await tester.tap(find.byKey(const Key('place-search-open')));
+      await tapAboveBar(tester, find.byKey(const Key('place-search-open')));
       await waitFor(tester, find.byKey(const Key('place-search')));
       await tester.enterText(find.byKey(const Key('place-search')), q);
       await waitFor(tester, find.byKey(const Key('place-result-0')));
       await tester.tap(find.byKey(const Key('place-result-0')));
-      await tester.pump(const Duration(seconds: 1)); // the search page closes
+      await run(tester, const Duration(seconds: 1)); // the search page closes
     }
     await waitFor(tester, find.byKey(const Key('planner-point-1')));
     // Legs take a moment; the save button is there once both points are.
@@ -53,7 +63,7 @@ void main() {
       if (DateTime.now().isAfter(end)) throw TestFailure('the leg was not computed');
       await tester.pump(const Duration(milliseconds: 250));
     }
-    await tester.pump(const Duration(seconds: 2)); // for a screenshot
+    await run(tester, const Duration(seconds: 2)); // for a screenshot
 
     await tester.tap(save);
     await waitFor(tester, find.byKey(const Key('planner-title')));
@@ -66,7 +76,7 @@ void main() {
     expect(find.text(title), findsOneWidget);
     // The planner has left and the route's map is set up (MapLibre cannot be
     // disposed before its view exists).
-    await tester.pump(const Duration(seconds: 3));
+    await run(tester, const Duration(seconds: 3));
     await tester.pageBack();
     await waitFor(tester, find.text(title));
 
@@ -84,25 +94,26 @@ void main() {
 
   testWidgets('the line and a point dragged on the map; the bug report\'s screenshot shows the map', (tester) async {
     await tester.pumpWidget(const AlvyoApp());
-    await tester.pump(const Duration(seconds: 1));
+    await run(tester, const Duration(seconds: 1));
     await logInIfAsked(tester);
     await waitFor(tester, find.byKey(const Key('tab-plan')));
     await tester.tap(find.byKey(const Key('tab-plan')));
+    await hideHelp(tester);
     await waitFor(tester, find.byKey(const Key('place-search-open')));
     // Close together: the camera goes to the last place found, and the whole
     // leg is in view.
     for (final q in ['Weisstannen', 'Vorsiez']) {
-      await tester.tap(find.byKey(const Key('place-search-open')));
+      await tapAboveBar(tester, find.byKey(const Key('place-search-open')));
       await waitFor(tester, find.byKey(const Key('place-search')));
       await tester.enterText(find.byKey(const Key('place-search')), q);
       await waitFor(tester, find.byKey(const Key('place-result-0')));
       await tester.tap(find.byKey(const Key('place-result-0')));
-      await tester.pump(const Duration(seconds: 1));
+      await run(tester, const Duration(seconds: 1));
     }
     String name(int i) => (tester.widget<ListTile>(find.byKey(Key('planner-point-$i'))).title as Text).data!;
     await waitFor(tester, find.byKey(const Key('planner-leg-handle-0')));
     expect(name(1), 'Vorsiez');
-    await tester.pump(const Duration(seconds: 3)); // the camera goes to both points
+    await run(tester, const Duration(seconds: 3)); // the camera goes to both points
 
     // The line dragged off it: no other way between these two (the dev
     // graph has one), so a stop where it was let go.
@@ -123,7 +134,7 @@ void main() {
             tester.getCenter(find.byKey(const Key('planner-handle-2')))) /
         4;
     await tester.timedDrag(find.byKey(const Key('planner-handle-2')), back, const Duration(milliseconds: 800));
-    await tester.pump(const Duration(seconds: 1));
+    await run(tester, const Duration(seconds: 1));
     expect(name(2), isNot('Vorsiez'));
     // Its legs computed again (on a path or not: the map's zoom decides).
     final computing = find.descendant(
@@ -138,7 +149,7 @@ void main() {
 
     // The native screenshot has the map (Flutter's own left it one colour):
     // many colours in the middle of the map.
-    await tester.pump(const Duration(seconds: 2));
+    await run(tester, const Duration(seconds: 2));
     final png = await const MethodChannel('alvyo/screenshot').invokeMethod<Uint8List>('window');
     expect(png, isNotNull);
     final image = (await (await ui.instantiateImageCodec(png!)).getNextFrame()).image;
@@ -150,5 +161,22 @@ void main() {
       }
     }
     expect(colours.length, greaterThan(50), reason: 'the map area looks empty');
+
+    // In 3D the points can be dragged too: their handles go with the
+    // tilted map, and a point stays where it is let go.
+    Offset handle(int i) => tester.getCenter(find.byKey(Key('planner-handle-$i')));
+    final flat = handle(0);
+    await tester.tap(find.byKey(const Key('map-3d')));
+    await run(tester, const Duration(seconds: 5)); // the camera tilts, the terrain loads
+    expect(find.textContaining('© Mapterhorn'), findsOneWidget);
+    expect((handle(0) - flat).distance, greaterThan(10));
+    final to = Offset.lerp(handle(2), handle(0), 1 / 3)!;
+    await tester.timedDrag(
+      find.byKey(const Key('planner-handle-2')),
+      to - handle(2),
+      const Duration(milliseconds: 800),
+    );
+    await run(tester, const Duration(seconds: 5));
+    expect((handle(2) - to).distance, lessThan(10));
   });
 }

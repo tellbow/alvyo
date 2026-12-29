@@ -52,16 +52,15 @@ class _StageMapState extends State<StageMap> {
   void didUpdateWidget(StageMap old) {
     super.didUpdateWidget(old);
     if (!identical(old.lines, widget.lines)) {
-      _style?.updateGeoJsonSource(id: 'stage-lines', data: _json).catchError((_) {});
+      _style?.sources.updateGeoJsonData('stage-lines', .text(_json)).catchError((_) {});
     }
   }
 
-  void _tapped(Geographic at, Offset screen) {
+  Future<void> _tapped(Geographic at, Offset screen) async {
     final map = _map;
     final onTap = widget.onTap;
     if (map == null || onTap == null || _style == null) return;
-    final near = Rect.fromCircle(center: screen, radius: 16);
-    if (map.featuresInRect(near, layerIds: ['stage-lines']).isEmpty) return;
+    if ((await underFinger(map, screen, ['stage-lines'])).isEmpty || !mounted) return;
     var best = double.infinity;
     (int, List<double>)? found;
     final scale = cos(at.lat * pi / 180); // a degree of longitude is shorter
@@ -86,41 +85,35 @@ class _StageMapState extends State<StageMap> {
         builder: (context, size) {
           final view = fitLine([for (final l in widget.lines) ...l], size.maxWidth, size.maxHeight);
           return MapLibreMap(
-            options: MapOptions(
-              initStyle: swisstopoStyle(widget.api.server),
-              initCenter: Geographic(lon: view.lon, lat: view.lat),
-              initZoom: view.zoom,
-              minZoom: chMinZoom,
-              maxBounds: chMaxBounds,
-            ),
+            options: mapOptions(swisstopoStyle(widget.api.server), view),
             onMapCreated: (c) => _map = c,
-            onEvent: (e) {
-              if (e case MapEventClick(:final point, :final screenPoint)) _tapped(point, screenPoint);
-            },
+            onClick: (e) => _tapped(e.point, e.screenPoint),
             onStyleLoaded: (style) async {
-              await style.addSource(GeoJsonSource(id: 'stage-lines', data: _json));
+              await style.sources.add(GeoJsonSource.data(id: 'stage-lines', data: .text(_json)));
               const round = {'line-cap': 'round', 'line-join': 'round'};
-              await style.addLayer(
-                const LineStyleLayer(
-                  id: 'stage-lines-casing',
-                  sourceId: 'stage-lines',
-                  paint: {'line-color': '#ffffff', 'line-width': 7},
-                  layout: round,
-                ),
+              await style.layers.add(
+                StyleLayer.fromJson(const {
+                  'type': 'line',
+                  'id': 'stage-lines-casing',
+                  'source': 'stage-lines',
+                  'paint': {'line-color': '#ffffff', 'line-width': 7},
+                  'layout': round,
+                }),
               );
-              await style.addLayer(
-                const LineStyleLayer(
-                  id: 'stage-lines',
-                  sourceId: 'stage-lines',
-                  paint: {
+              await style.layers.add(
+                StyleLayer.fromJson(const {
+                  'type': 'line',
+                  'id': 'stage-lines',
+                  'source': 'stage-lines',
+                  'paint': {
                     'line-color': ['get', 'color'],
                     'line-width': 4,
                   },
-                  layout: round,
-                ),
+                  'layout': round,
+                }),
               );
               _style = style;
-              style.updateGeoJsonSource(id: 'stage-lines', data: _json).catchError((_) {}); // changed meanwhile
+              style.sources.updateGeoJsonData('stage-lines', .text(_json)).catchError((_) {}); // changed meanwhile
             },
             children: const [Positioned(top: 8, right: 8, child: NorthButton())],
           );

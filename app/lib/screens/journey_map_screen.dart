@@ -12,6 +12,7 @@ import '../my_location.dart';
 import '../north_button.dart';
 import '../place_layer.dart';
 import '../route_layers.dart';
+import '../terrain.dart';
 import 'route_screen.dart';
 import 'wide.dart';
 
@@ -132,30 +133,28 @@ class _JourneyMapState extends State<JourneyMap> {
               builder: (context, size) {
                 final view = fitLine([for (final (_, l) in lines) ...l], size.maxWidth, size.maxHeight);
                 return MapLibreMap(
-                  options: MapOptions(
-                    initStyle: swisstopoStyle(widget.api.server),
-                    initCenter: Geographic(lon: view.lon, lat: view.lat),
-                    initZoom: view.zoom,
-                    minZoom: chMinZoom,
-                    maxBounds: chMaxBounds,
-                  ),
-                  onEvent: _places.onEvent,
-                  onMapCreated: (c) => _map = c,
+                  options: mapOptions(swisstopoStyle(widget.api.server), view),
+                  onCameraMoveEnd: _places.onEvent,
+                  onClick: _places.onEvent,
+                  onMapCreated: (c) => _places.map = _map = c,
                   onStyleLoaded: (style) async {
                     _style = style;
                     await _places.addTo(style);
-                    await showMyLocation(_map);
                     await addStageLines(style, lines);
                     await addHighlight(style);
                     await addProfilePoint(style);
                   },
-                  children: const [Positioned(top: 116, right: 12, child: NorthButton())],
+                  children: const [
+                    MyLocationDot(),
+                    Positioned(top: 168, right: 12, child: NorthButton()),
+                  ],
                 );
               },
             ),
         Positioned(top: 12, left: 12, right: 64, child: MapCorner(places: _places)),
         const Positioned(top: 12, right: 12, child: PlaceLayerButton()),
         Positioned(top: 64, right: 12, child: MyLocationButton(map: () => _map)),
+        Positioned(top: 116, right: 12, child: TerrainButton(terrain: _places.terrain)),
       ],
     );
   }

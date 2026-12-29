@@ -63,8 +63,9 @@ void main() {
 
     await show(find.byKey(const Key('jplan-days')));
     await tester.enterText(find.byKey(const Key('jplan-days')), '5');
-    // As a user does: a tap outside closes the number pad over the buttons.
-    await tester.tapAt(tester.getTopLeft(find.byKey(const Key('jplan-panel'))) + const Offset(4, 4));
+    // As a user does: a tap outside closes the number pad over the buttons
+    // (not at the panel's round corner: a tap there adds a point to the map).
+    await tester.tapAt(tester.getTopLeft(find.byKey(const Key('jplan-panel'))) + const Offset(4, 60));
     await tester.pump(const Duration(milliseconds: 500));
     await show(find.byKey(const Key('jplan-suggest')));
     await tester.tap(find.byKey(const Key('jplan-suggest')));
@@ -115,7 +116,7 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const Key('jplan-title'))).controller!.text, isNotEmpty);
     await tester.enterText(find.byKey(const Key('jplan-title')), title);
     // As a user does: a tap outside closes the number pad over the buttons.
-    await tester.tapAt(tester.getTopLeft(find.byKey(const Key('jplan-panel'))) + const Offset(4, 4));
+    await tester.tapAt(tester.getTopLeft(find.byKey(const Key('jplan-panel'))) + const Offset(4, 60));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
     await show(find.byKey(const Key('jplan-create')));

@@ -21,6 +21,7 @@ import '../navigation/recording.dart';
 import '../navigation/uploads.dart';
 import '../north_button.dart';
 import '../offline/downloads.dart';
+import '../terrain.dart';
 import 'stage_split_screen.dart';
 import '../offline/packs.dart';
 import '../place_layer.dart';
@@ -635,25 +636,20 @@ class _RouteScreenState extends State<RouteScreen> with ReportsPlace<RouteScreen
                             : fitLine(r.line, size.maxWidth, size.maxHeight);
                         return MapLibreMap(
                           key: ValueKey(pack?.key),
-                          options: MapOptions(
-                            initStyle: pack != null ? offlineStyle(pack.files) : swisstopoStyle(widget.api.server),
-                            initCenter: Geographic(lon: view.lon, lat: view.lat),
-                            initZoom: view.zoom,
-                            minZoom: chMinZoom,
-                            maxBounds: chMaxBounds,
+                          options: mapOptions(
+                            pack != null ? offlineStyle(pack.files) : swisstopoStyle(widget.api.server),
+                            view,
                           ),
-                          onEvent: (e) {
-                            _places.onEvent(e);
-                            _drawWhen?.onEvent(e);
-                          },
-                          onMapCreated: (c) => _map = c,
+                          onCameraMoveEnd: _places.onEvent,
+                          onClick: _places.onEvent,
+                          onIdle: (e) => _drawWhen?.onEvent(e),
+                          onMapCreated: (c) => _places.map = _map = c,
                           onStyleLoaded: (style) async {
                             _style = style;
                             // Once: a new offline map loads the style again.
                             final draw = _drawLine && r.line.length >= 2 && !lessMotion(context);
                             _drawLine = false;
                             await _places.addTo(style);
-                            await showMyLocation(_map);
                             await addRouteLine(style, draw ? const [] : r.line);
                             if (draw) {
                               _drawWhen = WhenTilesIn(
@@ -665,7 +661,10 @@ class _RouteScreenState extends State<RouteScreen> with ReportsPlace<RouteScreen
                             await addProfilePoint(style);
                             await _places.addAlong(style, await _pois);
                           }, // a new style needs a new map
-                          children: const [Positioned(top: 116, right: 12, child: NorthButton())],
+                          children: const [
+                            MyLocationDot(),
+                            Positioned(top: 168, right: 12, child: NorthButton()),
+                          ],
                         );
                       },
                     ),
@@ -682,6 +681,7 @@ class _RouteScreenState extends State<RouteScreen> with ReportsPlace<RouteScreen
                 Positioned(top: 12, left: 12, right: 64, child: MapCorner(places: _places)),
                 const Positioned(top: 12, right: 12, child: PlaceLayerButton()),
                 Positioned(top: 64, right: 12, child: MyLocationButton(map: () => _map)),
+                Positioned(top: 116, right: 12, child: TerrainButton(terrain: _places.terrain)),
               ],
             ),
             panel: CustomScrollView(

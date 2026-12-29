@@ -134,6 +134,8 @@
   "mapLayers": "Maps",
   "mapMyLocation": "My location",
   "mapNorth": "Reset bearing to north",
+  "map3dOn": "Show the terrain in 3D",
+  "map3dOff": "Show the terrain flat",
   "mapHuts": "Huts",
   "mapLodging": "Hotels and campsites",
   "placeHut": "Hut",

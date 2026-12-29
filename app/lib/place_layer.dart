@@ -12,6 +12,7 @@ import 'map_style.dart';
 import 'poi_icons.dart';
 import 'precip.dart';
 import 'snow.dart';
+import 'terrain.dart';
 
 /// The places a map can show, each switched on in the layer menu.
 enum PlaceGroup { huts, lodging, pois }
@@ -126,8 +127,8 @@ class PlaceSettings {
 /// (blue) and campsites (green) as dots and what lies along the way as
 /// icons, from `GET /places/in-view`. The screen calls [addTo] when its
 /// style has loaded, before adding its own layers (which then lie on top),
-/// and passes the map's events to [onEvent]. Without a connection what is
-/// shown stays.
+/// sets [map] and passes its taps and camera stops to [onEvent]. Without a
+/// connection what is shown stays.
 class PlaceLayer {
   PlaceLayer(this.api, {required this.onTap, PlaceSettings? settings}) : settings = settings ?? PlaceSettings.instance {
     this.settings.shown.addListener(_switched);
@@ -145,6 +146,11 @@ class PlaceLayer {
 
   /// The snow cover, while the overlay «snow» is on; its bar goes on the screen.
   late final snow = SnowController(api, settings.overlays);
+
+  /// The terrain in 3D; its button goes on the screen.
+  late final terrain = TerrainController(api.server);
+
+  set map(MapController map) => _map = terrain.map = map;
 
   static const _id = 'places';
   static const _poisId = 'places-pois';
@@ -172,14 +178,15 @@ class PlaceLayer {
     _rasterShown
       ..clear()
       ..add('wanderwege');
-    await style.addSource(
-      GeoJsonSource(id: _id, data: _geojson(_shownPlaces), attribution: '© OpenStreetMap contributors'),
+    await style.sources.add(
+      GeoJsonSource.data(id: _id, data: .text(_geojson(_shownPlaces)), attribution: '© OpenStreetMap contributors'),
     );
-    await style.addLayer(
-      const CircleStyleLayer(
-        id: _id,
-        sourceId: _id,
-        paint: {
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'circle',
+        'id': _id,
+        'source': _id,
+        'paint': {
           'circle-radius': [
             'interpolate',
             ['linear'],
@@ -201,9 +208,8 @@ class PlaceLayer {
           'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 1.5,
         },
-      ),
+      }),
     );
-    // Drawn three times as large: images are taken at one pixel a point.
     for (final kind in poiKinds) {
       await style.addImageFromCanvas(
         id: 'poi-$kind',
@@ -212,16 +218,15 @@ class PlaceLayer {
         painter: (canvas) => paintPoiIcon(canvas, kind, 66),
       );
     }
-    // Their own source, not a filter on one: MapLibre's iOS plugin turns
-    // filters into predicates, which drop expressions like «in».
-    await style.addSource(
-      GeoJsonSource(id: _poisId, data: _geojson(_shownPois), attribution: '© OpenStreetMap contributors'),
+    await style.sources.add(
+      GeoJsonSource.data(id: _poisId, data: .text(_geojson(_shownPois)), attribution: '© OpenStreetMap contributors'),
     );
-    await style.addLayer(
-      const SymbolStyleLayer(
-        id: _poisId,
-        sourceId: _poisId,
-        layout: {
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'symbol',
+        'id': _poisId,
+        'source': _poisId,
+        'layout': {
           'icon-image': ['get', 'icon'],
           'icon-size': [
             'interpolate',
@@ -234,13 +239,14 @@ class PlaceLayer {
           ],
           'icon-allow-overlap': false,
         },
-      ),
+      }),
     );
     _style = style;
     await settings.loaded;
     _syncRaster();
     snow.attach(style, below: _id);
     precip.attach(style, below: _id);
+    terrain.attach(style);
     _load(now: true);
   }
 
@@ -250,28 +256,30 @@ class PlaceLayer {
   Future<void> addAlong(StyleController style, List<Poi> pois) async {
     _along = [for (final (i, p) in pois.indexed) p.toPin(i)];
     // Under the icons: a ring around the points of the line tapped in the list.
-    await style.addSource(GeoJsonSource(id: _markId, data: _geojson(const [])));
-    await style.addLayer(
-      const CircleStyleLayer(
-        id: _markId,
-        sourceId: _markId,
-        paint: {
+    await style.sources.add(GeoJsonSource.data(id: _markId, data: .text(_geojson(const []))));
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'circle',
+        'id': _markId,
+        'source': _markId,
+        'paint': {
           'circle-radius': 16,
           'circle-color': '#f28a48',
           'circle-opacity': 0.35,
           'circle-stroke-color': '#f28a48',
           'circle-stroke-width': 2,
         },
-      ),
+      }),
     );
-    await style.addSource(
-      GeoJsonSource(id: _alongId, data: _geojson(_along), attribution: '© OpenStreetMap contributors'),
+    await style.sources.add(
+      GeoJsonSource.data(id: _alongId, data: .text(_geojson(_along)), attribution: '© OpenStreetMap contributors'),
     );
-    await style.addLayer(
-      const SymbolStyleLayer(
-        id: _alongId,
-        sourceId: _alongId,
-        layout: {
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'symbol',
+        'id': _alongId,
+        'source': _alongId,
+        'layout': {
           'icon-image': ['get', 'icon'],
           'icon-size': [
             'interpolate',
@@ -284,31 +292,31 @@ class PlaceLayer {
           ],
           'icon-allow-overlap': true, // few, along one line
         },
-      ),
+      }),
     );
   }
 
   /// Rings [points] (a line of the list along the route) and moves the map
   /// to the first of them.
   Future<void> markAlong(List<Poi> points) async {
-    await _style
-        ?.updateGeoJsonSource(id: _markId, data: _geojson([for (final (i, p) in points.indexed) p.toPin(i)]))
+    await _style?.sources
+        .updateGeoJsonData(_markId, .text(_geojson([for (final (i, p) in points.indexed) p.toPin(i)])))
         .catchError((_) {});
     if (points.firstOrNull case final p?) {
-      await _map
+      _map
           ?.animateCamera(
-            center: Geographic(lon: p.lon, lat: p.lat),
-            nativeDuration: const Duration(milliseconds: 400),
+            .position(
+              center: Geographic(lon: p.lon, lat: p.lat),
+            ),
+            animation: .ease(duration: const Duration(milliseconds: 400)),
           )
-          .catchError((_) {});
+          .ignore();
     }
   }
 
   void onEvent(MapEvent e) {
     switch (e) {
-      case MapEventMapCreated(:final mapController):
-        _map = mapController;
-      case MapEventCameraIdle():
+      case MapEventCameraMoveEnd():
         _load();
       case MapEventClick(:final screenPoint):
         _tap(screenPoint);
@@ -323,6 +331,7 @@ class PlaceLayer {
     settings.overlays.removeListener(_syncRaster);
     precip.dispose();
     snow.dispose();
+    terrain.dispose();
     _timer?.cancel();
     _asked++;
     _style = null;
@@ -351,8 +360,8 @@ class PlaceLayer {
         ];
         for (final id in [..._rasterShown]) {
           if (wanted.contains(id)) continue;
-          await style.removeLayer(id);
-          if (id != 'wanderwege') await style.removeSource(id);
+          await style.layers.remove(id);
+          if (id != 'wanderwege') await style.sources.remove(id);
           _rasterShown.remove(id);
         }
         for (final (i, id) in wanted.indexed.toList().reversed) {
@@ -362,8 +371,8 @@ class PlaceLayer {
           final (layer, ext, maxzoom, opacity) =
               _raster[id.replaceFirst(RegExp('^(base|ovl)-'), '')] ?? ('', '', 0, 1.0);
           if (id != 'wanderwege') {
-            await style.addSource(
-              RasterSource(
+            await style.sources.add(
+              RasterSource.tiles(
                 id: id,
                 tiles: ['${api.server}/tiles/wmts/$layer/{z}/{x}/{y}.$ext'],
                 tileSize: 256,
@@ -373,8 +382,13 @@ class PlaceLayer {
               ),
             );
           }
-          await style.addLayer(
-            RasterStyleLayer(id: id, sourceId: id, paint: {'raster-opacity': opacity}),
+          await style.layers.add(
+            StyleLayer.fromJson({
+              'type': 'raster',
+              'id': id,
+              'source': id,
+              'paint': {'raster-opacity': opacity},
+            }),
             belowLayerId: below,
           );
           _rasterShown.add(id);
@@ -398,13 +412,8 @@ class PlaceLayer {
         return;
       }
       try {
-        final b = map.getVisibleRegion();
-        final pins = await api.placesInView((
-          west: b.longitudeWest,
-          south: b.latitudeSouth,
-          east: b.longitudeEast,
-          north: b.latitudeNorth,
-        ), kinds);
+        final b = map.getVisibleBounds();
+        final pins = await api.placesInView((west: b.west, south: b.south, east: b.east, north: b.north), kinds);
         if (asked == _asked) _show(pins);
       } on Object {
         // offline: keep what is shown
@@ -424,19 +433,16 @@ class PlaceLayer {
 
   void _show(List<Pin> pins) {
     _shown = pins;
-    _style?.updateGeoJsonSource(id: _id, data: _geojson(_shownPlaces)).catchError((_) {});
-    _style?.updateGeoJsonSource(id: _poisId, data: _geojson(_shownPois)).catchError((_) {});
+    _style?.sources.updateGeoJsonData(_id, .text(_geojson(_shownPlaces))).catchError((_) {});
+    _style?.sources.updateGeoJsonData(_poisId, .text(_geojson(_shownPois))).catchError((_) {});
   }
 
   /// A finger is wider than a dot.
-  void _tap(Offset at) {
+  Future<void> _tap(Offset at) async {
     final map = _map;
     if (map == null || _style == null || (_shown.isEmpty && _along.isEmpty)) return;
-    final found = map.featuresInRect(
-      Rect.fromCircle(center: at, radius: 16),
-      layerIds: [_id, _poisId, if (_along.isNotEmpty) _alongId],
-    );
-    if (found.isEmpty) return;
+    final found = await underFinger(map, at, [_id, _poisId, if (_along.isNotEmpty) _alongId]);
+    if (found.isEmpty || _style == null) return;
     final id = found.first.properties['id'];
     if ([..._shown, ..._along].where((p) => p.id == id).firstOrNull case final pin?) onTap(pin);
   }

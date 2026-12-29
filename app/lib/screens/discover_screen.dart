@@ -14,6 +14,7 @@ import '../my_location.dart';
 import '../navigation/gps.dart';
 import '../north_button.dart';
 import '../place_layer.dart';
+import '../terrain.dart';
 import 'details.dart';
 import 'journey_screen.dart';
 import 'route_screen.dart';
@@ -402,35 +403,21 @@ class _DiscoverMapState extends State<_DiscoverMap> {
     if (old.items != widget.items) _draw();
   }
 
-  void _draw() => _style?.updateGeoJsonSource(id: _source, data: _geojson(widget.items)).catchError((_) {});
-
-  void _onEvent(MapEvent e) {
-    _places.onEvent(e);
-    switch (e) {
-      case MapEventMapCreated(:final mapController):
-        _map = mapController;
-      case MapEventCameraIdle():
-        _report();
-      case MapEventClick(:final screenPoint):
-        _tap(screenPoint);
-      default:
-    }
-  }
+  void _draw() => _style?.sources.updateGeoJsonData(_source, .text(_geojson(widget.items))).catchError((_) {});
 
   void _report() {
-    final b = _map?.getVisibleRegion();
+    final b = _map?.getVisibleBounds();
     if (b == null) return;
-    widget.onView((west: b.longitudeWest, south: b.latitudeSouth, east: b.longitudeEast, north: b.latitudeNorth));
+    widget.onView((west: b.west, south: b.south, east: b.east, north: b.north));
   }
 
-  /// A finger is wider than a line; a hut on a line opens the hut.
-  void _tap(Offset at) {
+  /// A hut on a line opens the hut.
+  Future<void> _tap(Offset at) async {
     final map = _map;
     if (map == null || _style == null) return;
-    final area = Rect.fromCircle(center: at, radius: 16);
-    if (map.featuresInRect(area, layerIds: ['places']).isNotEmpty) return;
-    final found = map.featuresInRect(area, layerIds: [_line]);
-    if (found.isEmpty) return;
+    if ((await underFinger(map, at, ['places'])).isNotEmpty) return;
+    final found = await underFinger(map, at, [_line]);
+    if (found.isEmpty || !mounted) return;
     final id = found.first.properties['id'];
     if (widget.items.where((it) => it.id == id).firstOrNull case final it?) widget.onOpen(it);
   }
@@ -477,48 +464,55 @@ class _DiscoverMapState extends State<_DiscoverMap> {
                       padding: 8,
                     );
               return MapLibreMap(
-                options: MapOptions(
-                  initStyle: swisstopoStyle(widget.api.server),
-                  initCenter: Geographic(lon: view.lon, lat: view.lat),
-                  initZoom: view.zoom,
-                  minZoom: chMinZoom,
-                  maxBounds: chMaxBounds,
-                ),
-                onEvent: _onEvent,
+                options: mapOptions(swisstopoStyle(widget.api.server), view),
+                onMapCreated: (c) => _places.map = _map = c,
+                onCameraMoveEnd: (e) {
+                  _places.onEvent(e);
+                  _report();
+                },
+                onClick: (e) {
+                  _places.onEvent(e);
+                  _tap(e.screenPoint);
+                },
                 onStyleLoaded: (style) async {
                   await _places.addTo(style);
-                  await showMyLocation(_map);
-                  await style.addSource(GeoJsonSource(id: _source, data: _geojson(widget.items)));
-                  await style.addLayer(
-                    const LineStyleLayer(
-                      id: 'discover-casing',
-                      sourceId: _source,
-                      paint: {'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.85},
-                      layout: {'line-cap': 'round', 'line-join': 'round'},
-                    ),
+                  await style.sources.add(GeoJsonSource.data(id: _source, data: .text(_geojson(widget.items))));
+                  await style.layers.add(
+                    StyleLayer.fromJson(const {
+                      'type': 'line',
+                      'id': 'discover-casing',
+                      'source': _source,
+                      'paint': {'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.85},
+                      'layout': {'line-cap': 'round', 'line-join': 'round'},
+                    }),
                   );
-                  await style.addLayer(
-                    const LineStyleLayer(
-                      id: _line,
-                      sourceId: _source,
-                      paint: {
+                  await style.layers.add(
+                    StyleLayer.fromJson(const {
+                      'type': 'line',
+                      'id': _line,
+                      'source': _source,
+                      'paint': {
                         'line-color': ['get', 'color'],
                         'line-width': 4,
                       },
-                      layout: {'line-cap': 'round', 'line-join': 'round'},
-                    ),
+                      'layout': {'line-cap': 'round', 'line-join': 'round'},
+                    }),
                   );
                   _style = style;
                   _draw(); // results that came meanwhile
                   _report(); // in case the camera rested before
                 },
-                children: const [Positioned(top: 116, right: 12, child: NorthButton())],
+                children: const [
+                  MyLocationDot(),
+                  Positioned(top: 168, right: 12, child: NorthButton()),
+                ],
               );
             },
           ),
           Positioned(top: 12, left: 12, right: 64, child: MapCorner(places: _places)),
           const Positioned(top: 12, right: 12, child: PlaceLayerButton()),
           Positioned(top: 64, right: 12, child: MyLocationButton(map: () => _map)),
+          Positioned(top: 116, right: 12, child: TerrainButton(terrain: _places.terrain)),
         ],
       );
     },

@@ -155,6 +155,7 @@ The integration tests expect the API and the web dev server (:5173) from
 
 - `offline_test.dart` saves the route offline and opens it with an
   unreachable server;
+- `terrain_test.dart` shows its map in 3D and flat again;
 - `navigate_test.dart` hikes it with made-up positions: progress, off the route
   and back, arrival, recording; the spoken turns (a fake voice) and the
   native voice channel (iOS and Android);

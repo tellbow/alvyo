@@ -270,6 +270,8 @@
   "mapLayers": "Karten",
   "mapMyLocation": "Mein Standort",
   "mapNorth": "Nach Norden ausrichten",
+  "map3dOn": "Gelände in 3D zeigen",
+  "map3dOff": "Gelände flach zeigen",
   "mapHuts": "Hütten",
   "mapLodging": "Hotels und Campingplätze",
   "placeHut": "Hütte",

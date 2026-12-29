@@ -134,6 +134,8 @@
   "mapLayers": "Carte",
   "mapMyLocation": "La mia posizione",
   "mapNorth": "Orienta a nord",
+  "map3dOn": "Mostra il terreno in 3D",
+  "map3dOff": "Mostra il terreno piatto",
   "mapHuts": "Capanne",
   "mapLodging": "Alberghi e campeggi",
   "placeHut": "Capanna",

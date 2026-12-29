@@ -40,24 +40,13 @@ class _CollectionMapScreenState extends State<CollectionMapScreen> {
 
   Color _color(int i) => Color(int.parse('FF${stageColors[i % stageColors.length].substring(1)}', radix: 16));
 
-  void _onEvent(MapEvent e) {
-    _places.onEvent(e);
-    switch (e) {
-      case MapEventMapCreated(:final mapController):
-        _map = mapController;
-      case MapEventClick(:final screenPoint):
-        _tap(screenPoint);
-      default:
-    }
-  }
-
-  /// A finger is wider than a line; a hut on a line opens the hut.
-  void _tap(Offset at) {
+  /// A hut on a line opens the hut.
+  Future<void> _tap(Offset at) async {
     final map = _map;
     if (map == null) return;
-    final area = Rect.fromCircle(center: at, radius: 16);
-    if (map.featuresInRect(area, layerIds: ['places']).isNotEmpty) return;
-    final found = map.featuresInRect(area, layerIds: ['stages-line']);
+    if ((await underFinger(map, at, ['places'])).isNotEmpty) return;
+    final found = await underFinger(map, at, ['stages-line']);
+    if (!mounted) return;
     final i = (found.firstOrNull?.properties['stage'] as num?)?.toInt();
     final items = widget.collection.items;
     if (i != null && i < items.length) openCollectionItem(context, widget.api, widget.collection, items[i]);
@@ -82,20 +71,21 @@ class _CollectionMapScreenState extends State<CollectionMapScreen> {
                   builder: (context, size) {
                     final view = fitLine([for (final (_, l) in lines) ...l], size.maxWidth, size.maxHeight);
                     return MapLibreMap(
-                      options: MapOptions(
-                        initStyle: swisstopoStyle(widget.api.server),
-                        initCenter: Geographic(lon: view.lon, lat: view.lat),
-                        initZoom: view.zoom,
-                        minZoom: chMinZoom,
-                        maxBounds: chMaxBounds,
-                      ),
-                      onEvent: _onEvent,
+                      options: mapOptions(swisstopoStyle(widget.api.server), view),
+                      onMapCreated: (c) => _places.map = _map = c,
+                      onCameraMoveEnd: _places.onEvent,
+                      onClick: (e) {
+                        _places.onEvent(e);
+                        _tap(e.screenPoint);
+                      },
                       onStyleLoaded: (style) async {
                         await _places.addTo(style);
-                        await showMyLocation(_map);
                         await addStageLines(style, lines);
                       },
-                      children: const [Positioned(top: 116, right: 12, child: NorthButton())],
+                      children: const [
+                        MyLocationDot(),
+                        Positioned(top: 116, right: 12, child: NorthButton()),
+                      ],
                     );
                   },
                 ),

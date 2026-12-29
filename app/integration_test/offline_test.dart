@@ -78,7 +78,7 @@ void main() {
     await waitFor(tester, find.byKey(const Key('tours-offline')));
     await tapAboveBar(tester, find.text('Sargans–Weisstannen'));
     await waitFor(tester, saved);
-    await tester.pump(const Duration(seconds: 8)); // for a screenshot
+    await run(tester, const Duration(seconds: 8)); // for a screenshot
   });
 }
 

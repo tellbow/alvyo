@@ -16,6 +16,7 @@ import '../navigation/gps.dart';
 import '../north_button.dart';
 import '../place_layer.dart';
 import '../place_search.dart';
+import '../terrain.dart';
 
 import 'plan_sheet.dart';
 import 'planner_screen.dart';
@@ -170,10 +171,13 @@ class ReachScreenState extends State<ReachScreen> {
     final lat = 180 / pi * atan(_sinh(pi * (1 - 2 * cy)));
     map
         .animateCamera(
-          center: Geographic(lon: view.lon, lat: lat),
-          zoom: view.zoom,
+          .position(
+            center: Geographic(lon: view.lon, lat: lat),
+            zoom: view.zoom,
+          ),
+          animation: const .fly(),
         )
-        .catchError((_) {});
+        .ignore();
   }
 
   static double _sinh(double x) => (exp(x) - exp(-x)) / 2;
@@ -207,10 +211,13 @@ class ReachScreenState extends State<ReachScreen> {
     if (map == null) return;
     map
         .animateCamera(
-          center: Geographic(lon: lon, lat: lat),
-          zoom: min(map.getCamera().zoom, 10),
+          .position(
+            center: Geographic(lon: lon, lat: lat),
+            zoom: min(map.getCamera().zoom, 10),
+          ),
+          animation: const .fly(),
         )
-        .catchError((_) {});
+        .ignore();
   }
 
   /// A tap inside the areas: a route there from the start, with the same
@@ -359,10 +366,10 @@ class ReachScreenState extends State<ReachScreen> {
     final style = _style;
     if (style == null) return;
     for (final h in reachColors.keys) {
-      style.updateGeoJsonSource(id: 'reach-$h', data: _areaJson(h)).catchError((_) {});
+      style.sources.updateGeoJsonData('reach-$h', .text(_areaJson(h))).catchError((_) {});
     }
-    style.updateGeoJsonSource(id: 'reach-starts', data: _startsJson()).catchError((_) {});
-    style.updateGeoJsonSource(id: 'reach-start', data: _startJson()).catchError((_) {});
+    style.sources.updateGeoJsonData('reach-starts', .text(_startsJson())).catchError((_) {});
+    style.sources.updateGeoJsonData('reach-start', .text(_startJson())).catchError((_) {});
   }
 
   @override
@@ -373,78 +380,92 @@ class ReachScreenState extends State<ReachScreen> {
 
   Future<void> _addLayers(StyleController style) async {
     await _places.addTo(style);
-    await showMyLocation(_map);
     // The largest underneath; a white edge under each outline, as the
     // trails are yellow and red too.
     for (final h in [8, 4, 2]) {
       final color = _hex(reachColors[h]!);
-      await style.addSource(GeoJsonSource(id: 'reach-$h', data: _areaJson(h)));
-      await style.addLayer(
-        FillStyleLayer(id: 'reach-$h-fill', sourceId: 'reach-$h', paint: {'fill-color': color, 'fill-opacity': 0.35}),
+      await style.sources.add(GeoJsonSource.data(id: 'reach-$h', data: .text(_areaJson(h))));
+      await style.layers.add(
+        StyleLayer.fromJson({
+          'type': 'fill',
+          'id': 'reach-$h-fill',
+          'source': 'reach-$h',
+          'paint': {'fill-color': color, 'fill-opacity': 0.35},
+        }),
       );
-      await style.addLayer(
-        LineStyleLayer(id: 'reach-$h-edge', sourceId: 'reach-$h', paint: {'line-color': '#ffffff', 'line-width': 5}),
+      await style.layers.add(
+        StyleLayer.fromJson({
+          'type': 'line',
+          'id': 'reach-$h-edge',
+          'source': 'reach-$h',
+          'paint': {'line-color': '#ffffff', 'line-width': 5},
+        }),
       );
-      await style.addLayer(
-        LineStyleLayer(id: 'reach-$h-line', sourceId: 'reach-$h', paint: {'line-color': color, 'line-width': 2.5}),
+      await style.layers.add(
+        StyleLayer.fromJson({
+          'type': 'line',
+          'id': 'reach-$h-line',
+          'source': 'reach-$h',
+          'paint': {'line-color': color, 'line-width': 2.5},
+        }),
       );
     }
     // The starting points, coloured by their time to the destination.
-    await style.addSource(GeoJsonSource(id: 'reach-starts', data: _startsJson()));
-    await style.addLayer(
-      const CircleStyleLayer(
-        id: 'reach-starts',
-        sourceId: 'reach-starts',
-        paint: {
+    await style.sources.add(GeoJsonSource.data(id: 'reach-starts', data: .text(_startsJson())));
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'circle',
+        'id': 'reach-starts',
+        'source': 'reach-starts',
+        'paint': {
           'circle-radius': 6,
           'circle-color': ['get', 'color'],
           'circle-stroke-color': '#1c1917',
           'circle-stroke-width': 1.5,
         },
-      ),
+      }),
     );
-    await style.addSource(GeoJsonSource(id: 'reach-start', data: _startJson()));
-    await style.addLayer(
-      const CircleStyleLayer(
-        id: 'reach-start',
-        sourceId: 'reach-start',
-        paint: {
+    await style.sources.add(GeoJsonSource.data(id: 'reach-start', data: .text(_startJson())));
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'circle',
+        'id': 'reach-start',
+        'source': 'reach-start',
+        'paint': {
           'circle-radius': 7,
           'circle-color': '#1c1917',
           'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 2,
         },
-      ),
+      }),
     );
     _style = style;
   }
 
+  /// A tap on a hut opens its sheet instead.
+  Future<void> _tap(MapEventClick e) async {
+    final map = _map;
+    if (map == null || _style == null) return;
+    if ((await underFinger(map, e.screenPoint, ['places'])).isNotEmpty) return;
+    final dot = (await underFinger(map, e.screenPoint, ['reach-starts'])).firstOrNull;
+    if (!mounted) return;
+    final start = _shownStarts.elementAtOrNull(int.tryParse('${dot?.properties['id']}') ?? _starts.length);
+    start != null ? _offerStart(start) : tapped((lon: e.point.lon, lat: e.point.lat));
+  }
+
   Widget _mapLibre() => MapLibreMap(
-    options: MapOptions(
-      initStyle: swisstopoStyle(widget.api.server),
-      initCenter: const Geographic(lon: 8.23, lat: 46.8),
-      initZoom: 7,
-      minZoom: chMinZoom,
-      maxBounds: chMaxBounds,
-    ),
-    onEvent: (e) {
+    options: mapOptions(swisstopoStyle(widget.api.server), (lon: 8.23, lat: 46.8, zoom: 7)),
+    onMapCreated: (c) => _places.map = _map = c,
+    onCameraMoveEnd: _places.onEvent,
+    onClick: (e) {
       _places.onEvent(e);
-      switch (e) {
-        case MapEventMapCreated(:final mapController):
-          _map = mapController;
-        case MapEventClick(:final point, :final screenPoint) when _style != null:
-          // A tap on a hut opens its sheet instead.
-          final finger = Rect.fromCircle(center: screenPoint, radius: 16);
-          final hut = _map?.featuresInRect(finger, layerIds: ['places']);
-          if (hut != null && hut.isNotEmpty) return;
-          final dot = _map?.featuresInRect(finger, layerIds: ['reach-starts']).firstOrNull;
-          final start = _shownStarts.elementAtOrNull(int.tryParse('${dot?.properties['id']}') ?? _starts.length);
-          start != null ? _offerStart(start) : tapped((lon: point.lon, lat: point.lat));
-        default:
-      }
+      _tap(e);
     },
     onStyleLoaded: _addLayers,
-    children: const [Positioned(top: 116, right: 12, child: NorthButton())],
+    children: const [
+      MyLocationDot(),
+      Positioned(top: 168, right: 12, child: NorthButton()),
+    ],
   );
 
   late final Widget _mapView = widget.map ?? _mapLibre();
@@ -525,6 +546,7 @@ class ReachScreenState extends State<ReachScreen> {
             Positioned(top: 12, left: 12, right: 64, child: MapCorner(places: _places)),
             const Positioned(top: 12, right: 12, child: PlaceLayerButton()),
             Positioned(top: 64, right: 12, child: MyLocationButton(map: () => _map)),
+            Positioned(top: 116, right: 12, child: TerrainButton(terrain: _places.terrain)),
             if (_busy)
               Positioned(
                 // Below the rain's bar.

@@ -25,6 +25,7 @@ import '../north_button.dart';
 import '../offline/packs.dart';
 import '../place_layer.dart';
 import '../route_layers.dart';
+import '../terrain.dart';
 
 /// What was recorded, for the screen that started the hike to show.
 class HikeSummary {
@@ -143,22 +144,15 @@ class _NavigateScreenState extends State<NavigateScreen> {
       final view = fitLine(widget.route.line, size.maxWidth, size.maxHeight);
       final pack = widget.pack;
       return MapLibreMap(
-        options: MapOptions(
-          initStyle: pack != null ? offlineStyle(pack.files) : swisstopoStyle(widget.api.server),
-          initCenter: Geographic(lon: view.lon, lat: view.lat),
-          initZoom: view.zoom,
-          minZoom: chMinZoom,
-          maxBounds: chMaxBounds,
-        ),
-        onMapCreated: (c) => _map = c,
+        options: mapOptions(pack != null ? offlineStyle(pack.files) : swisstopoStyle(widget.api.server), view),
+        onMapCreated: (c) => _places.map = _map = c,
         onStyleLoaded: _onStyle,
-        onEvent: (e) {
-          _places.onEvent(e);
-          if (e is MapEventStartMoveCamera && e.reason == CameraChangeReason.apiGesture && _follow) {
-            setState(() => _follow = false);
-          }
+        onCameraMoveEnd: _places.onEvent,
+        onClick: _places.onEvent,
+        onCameraMoveStart: (e) {
+          if (e.reason == CameraChangeReason.gesture && _follow) setState(() => _follow = false);
         },
-        children: const [Positioned(top: 64, right: 12, child: NorthButton())],
+        children: const [Positioned(top: 116, right: 12, child: NorthButton())],
       );
     },
   );
@@ -295,17 +289,19 @@ class _NavigateScreenState extends State<NavigateScreen> {
       _gps = null;
     });
     _toWatch();
-    await _style?.updateGeoJsonSource(id: 'me', data: positionJson(fix.lon, fix.lat));
+    await _style?.sources.updateGeoJsonData('me', .text(positionJson(fix.lon, fix.lat)));
     if (_follow) {
       // A short glide rather than a jump to each position.
-      // The next position or a gesture can cut it short (Android then fails it).
-      await _map
+      // The next position or a gesture can cut it short.
+      _map
           ?.animateCamera(
-            center: Geographic(lon: fix.lon, lat: fix.lat),
-            zoom: _followZoom,
-            nativeDuration: const Duration(milliseconds: 400),
+            .position(
+              center: Geographic(lon: fix.lon, lat: fix.lat),
+              zoom: _followZoom,
+            ),
+            animation: .ease(duration: const Duration(milliseconds: 400)),
           )
-          .catchError((_) {});
+          .ignore();
     }
     if (p == null || !mounted) return;
     final t = AppLocalizations.of(context);
@@ -465,6 +461,7 @@ class _NavigateScreenState extends State<NavigateScreen> {
                   _mapView,
                   Positioned(top: 12, left: 12, right: 64, child: MapCorner(places: _places)),
                   const Positioned(top: 12, right: 12, child: PlaceLayerButton()),
+                  Positioned(top: 64, right: 12, child: TerrainButton(terrain: _places.terrain)),
                   if (!_follow && _fix != null)
                     Positioned(
                       right: 12,
@@ -477,11 +474,13 @@ class _NavigateScreenState extends State<NavigateScreen> {
                           final f = _fix!;
                           _map
                               ?.animateCamera(
-                                center: Geographic(lon: f.lon, lat: f.lat),
-                                zoom: _followZoom,
-                                nativeDuration: const Duration(milliseconds: 400),
+                                .position(
+                                  center: Geographic(lon: f.lon, lat: f.lat),
+                                  zoom: _followZoom,
+                                ),
+                                animation: .ease(duration: const Duration(milliseconds: 400)),
                               )
-                              .catchError((_) {});
+                              .ignore();
                         },
                         child: const Icon(Icons.my_location),
                       ),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:maplibre/maplibre.dart';
 
@@ -11,10 +12,33 @@ const chBounds = [5.7, 45.6, 10.8, 48.0];
 /// iOS keeps the whole map view inside, also what lies under a sheet or a
 /// button: room on every side, or the border regions could not be pushed
 /// into view (issue 96).
-const chMaxBounds = LngLatBounds(longitudeWest: 3.5, longitudeEast: 13.0, latitudeSouth: 43.0, latitudeNorth: 49.5);
+const chMaxBounds = GeoBox(west: 3.5, east: 13.0, south: 43.0, north: 49.5);
 const chMinZoom = 6.0;
 
+/// The options of every map: [style], first showing [view].
+MapOptions mapOptions(String style, ({double lon, double lat, double zoom}) view) => MapOptions(
+  style: .json(style),
+  initCamera: .position(
+    center: Geographic(lon: view.lon, lat: view.lat),
+    zoom: view.zoom,
+  ),
+  minZoom: chMinZoom,
+  maxBounds: chMaxBounds,
+  maxPitch: const .fixed(60), // the 3D view's, at every zoom
+);
+
+/// What [map] draws in [layerIds] under a finger at [at], which is wider
+/// than a line or a dot.
+Future<List<RenderedFeature>> underFinger(MapController map, Offset at, List<String> layerIds) =>
+    map.queryRenderedFeatures(.rect(Rect.fromCircle(center: at, radius: 16)), layerIds: layerIds);
+
 const _layers = [
+  // Where there are no tiles, as beside an offline map: black on Android otherwise.
+  {
+    'id': 'background',
+    'type': 'background',
+    'paint': {'background-color': '#ffffff'},
+  },
   {'id': 'landeskarte', 'type': 'raster', 'source': 'landeskarte'},
   {'id': 'wanderwege', 'type': 'raster', 'source': 'wanderwege'},
 ];

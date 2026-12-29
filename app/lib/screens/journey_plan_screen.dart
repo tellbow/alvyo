@@ -16,6 +16,7 @@ import '../my_location.dart';
 import '../north_button.dart';
 import '../place_layer.dart';
 import '../place_search.dart';
+import '../terrain.dart';
 import 'journey_screen.dart';
 import 'plan_sheet.dart';
 import 'travel_screen.dart';
@@ -208,11 +209,13 @@ class _JourneyPlanScreenState extends State<JourneyPlanScreen> {
     if (map == null) return;
     map
         .animateCamera(
-          center: Geographic(lon: p.lon, lat: p.lat),
-          zoom: max(map.getCamera().zoom, 11),
-          nativeDuration: const Duration(milliseconds: 600),
+          .position(
+            center: Geographic(lon: p.lon, lat: p.lat),
+            zoom: max(map.getCamera().zoom, 11),
+          ),
+          animation: .ease(duration: const Duration(milliseconds: 600)),
         )
-        .catchError((_) {});
+        .ignore();
   }
 
   /// Runs a planning call; the answer is dropped when the points changed
@@ -370,57 +373,55 @@ class _JourneyPlanScreenState extends State<JourneyPlanScreen> {
   // The map.
 
   Widget _buildMap() => MapLibreMap(
-    options: MapOptions(
-      initStyle: swisstopoStyle(widget.api.server),
-      initCenter: Geographic(lon: 8.23, lat: 46.8),
-      initZoom: 6.8,
-      minZoom: chMinZoom,
-      maxBounds: chMaxBounds,
-    ),
-    onMapCreated: (c) => _map = c,
-    onEvent: (e) {
+    options: mapOptions(swisstopoStyle(widget.api.server), (lon: 8.23, lat: 46.8, zoom: 6.8)),
+    onMapCreated: (c) => _places.map = _map = c,
+    onCameraMoveEnd: _places.onEvent,
+    onClick: (e) {
       _places.onEvent(e);
-      if (e case MapEventClick(:final point, :final screenPoint)) _tapped(point, screenPoint);
+      _tapped(e.point, e.screenPoint);
     },
     onStyleLoaded: (style) async {
       await _places.addTo(style);
-      await showMyLocation(_map);
-      await style.addSource(GeoJsonSource(id: 'jplan-ways', data: _waysJson()));
-      await style.addSource(GeoJsonSource(id: 'jplan-days', data: _daysJson()));
-      await style.addSource(GeoJsonSource(id: 'jplan-points', data: _pointsJson()));
+      await style.sources.add(GeoJsonSource.data(id: 'jplan-ways', data: .text(_waysJson())));
+      await style.sources.add(GeoJsonSource.data(id: 'jplan-days', data: .text(_daysJson())));
+      await style.sources.add(GeoJsonSource.data(id: 'jplan-points', data: .text(_pointsJson())));
       const round = {'line-cap': 'round', 'line-join': 'round'};
-      await style.addLayer(
-        const LineStyleLayer(
-          id: 'jplan-ways',
-          sourceId: 'jplan-ways',
-          paint: {'line-color': '#a8a29e', 'line-width': 4},
-          layout: round,
-        ),
+      await style.layers.add(
+        StyleLayer.fromJson(const {
+          'type': 'line',
+          'id': 'jplan-ways',
+          'source': 'jplan-ways',
+          'paint': {'line-color': '#a8a29e', 'line-width': 4},
+          'layout': round,
+        }),
       );
-      await style.addLayer(
-        const LineStyleLayer(
-          id: 'jplan-days-casing',
-          sourceId: 'jplan-days',
-          paint: {'line-color': '#ffffff', 'line-width': 7},
-          layout: round,
-        ),
+      await style.layers.add(
+        StyleLayer.fromJson(const {
+          'type': 'line',
+          'id': 'jplan-days-casing',
+          'source': 'jplan-days',
+          'paint': {'line-color': '#ffffff', 'line-width': 7},
+          'layout': round,
+        }),
       );
-      await style.addLayer(
-        const LineStyleLayer(
-          id: 'jplan-days',
-          sourceId: 'jplan-days',
-          paint: {
+      await style.layers.add(
+        StyleLayer.fromJson(const {
+          'type': 'line',
+          'id': 'jplan-days',
+          'source': 'jplan-days',
+          'paint': {
             'line-color': ['get', 'color'],
             'line-width': 4,
           },
-          layout: round,
-        ),
+          'layout': round,
+        }),
       );
-      await style.addLayer(
-        const CircleStyleLayer(
-          id: 'jplan-points',
-          sourceId: 'jplan-points',
-          paint: {
+      await style.layers.add(
+        StyleLayer.fromJson(const {
+          'type': 'circle',
+          'id': 'jplan-points',
+          'source': 'jplan-points',
+          'paint': {
             'circle-radius': 7,
             'circle-color': [
               'match',
@@ -440,22 +441,25 @@ class _JourneyPlanScreenState extends State<JourneyPlanScreen> {
             ],
             'circle-stroke-width': 3,
           },
-        ),
+        }),
       );
       _style = style;
       _draw(); // changed while the layers were added
     },
-    children: const [Positioned(top: 116, right: 12, child: NorthButton())],
+    children: const [
+      MyLocationDot(),
+      Positioned(top: 168, right: 12, child: NorthButton()),
+    ],
   );
 
   /// A tap on a place opens it (the place layer), on a way not chosen
   /// chooses it, elsewhere adds a point.
-  void _tapped(Geographic at, Offset screen) {
+  Future<void> _tapped(Geographic at, Offset screen) async {
     final map = _map;
     if (map == null || _style == null) return;
-    final near = Rect.fromCircle(center: screen, radius: 16);
-    if (map.featuresInRect(near, layerIds: ['places']).isNotEmpty) return;
-    final way = map.featuresInRect(near, layerIds: ['jplan-ways']).firstOrNull?.properties['way'];
+    if ((await underFinger(map, screen, ['places'])).isNotEmpty) return;
+    final way = (await underFinger(map, screen, ['jplan-ways'])).firstOrNull?.properties['way'];
+    if (!mounted) return;
     if (way is num) {
       if (!_busy && way.toInt() < _ways.length) _choose(way.toInt());
       return;
@@ -466,9 +470,9 @@ class _JourneyPlanScreenState extends State<JourneyPlanScreen> {
   void _draw() {
     final style = _style;
     if (style == null) return;
-    style.updateGeoJsonSource(id: 'jplan-ways', data: _waysJson()).catchError((_) {});
-    style.updateGeoJsonSource(id: 'jplan-days', data: _daysJson()).catchError((_) {});
-    style.updateGeoJsonSource(id: 'jplan-points', data: _pointsJson()).catchError((_) {});
+    style.sources.updateGeoJsonData('jplan-ways', .text(_waysJson())).catchError((_) {});
+    style.sources.updateGeoJsonData('jplan-days', .text(_daysJson())).catchError((_) {});
+    style.sources.updateGeoJsonData('jplan-points', .text(_pointsJson())).catchError((_) {});
   }
 
   static Map<String, dynamic> _lineFeature(List<List<double>> line, Map<String, Object> properties) => {
@@ -523,17 +527,15 @@ class _JourneyPlanScreenState extends State<JourneyPlanScreen> {
     final pts = [for (final st in _stages ?? const <PlannedStage>[]) ...st.line];
     if (map == null || pts.isEmpty) return;
     map
-        .fitBounds(
-          bounds: LngLatBounds(
-            longitudeWest: pts.map((c) => c[0]).reduce(min),
-            longitudeEast: pts.map((c) => c[0]).reduce(max),
-            latitudeSouth: pts.map((c) => c[1]).reduce(min),
-            latitudeNorth: pts.map((c) => c[1]).reduce(max),
+        .animateCamera(
+          .points(
+            [for (final c in pts) Geographic(lon: c[0], lat: c[1])],
+            margin: EdgeInsets.fromLTRB(40, 40, 40, 40 + (context.size?.height ?? 0) * PlanSheet.cover(context)),
+            focus: PlanSheet.focus(context),
           ),
-          padding: EdgeInsets.fromLTRB(40, 40, 40, 40 + (context.size?.height ?? 0) * PlanSheet.cover(context)),
-          nativeDuration: const Duration(milliseconds: 600),
+          animation: .ease(duration: const Duration(milliseconds: 600)),
         )
-        .catchError((_) {});
+        .ignore();
   }
 
   LonLat? _center() {
@@ -556,6 +558,7 @@ class _JourneyPlanScreenState extends State<JourneyPlanScreen> {
               Positioned(top: 12, left: 12, right: 64, child: MapCorner(places: _places)),
               const Positioned(top: 12, right: 12, child: PlaceLayerButton()),
               Positioned(top: 64, right: 12, child: MyLocationButton(map: () => _map)),
+              Positioned(top: 116, right: 12, child: TerrainButton(terrain: _places.terrain)),
             ] else
               const Positioned.fill(child: ColoredBox(color: Colors.black12)),
           ],

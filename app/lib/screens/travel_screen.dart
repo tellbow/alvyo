@@ -279,7 +279,7 @@ class _TravelScreenState extends State<TravelScreen> {
           },
       ],
     });
-    _style?.updateGeoJsonSource(id: _source, data: data).catchError((_) {});
+    _style?.sources.updateGeoJsonData(_source, .text(data)).catchError((_) {});
     // The stage and the whole trip, home included.
     final at = _at, size = _mapSize, map = _map;
     if (at == null || size == null || map == null) return;
@@ -295,72 +295,80 @@ class _TravelScreenState extends State<TravelScreen> {
     );
     map
         .animateCamera(
-          center: Geographic(lon: view.lon, lat: view.lat),
-          zoom: view.zoom,
-          nativeDuration: const Duration(milliseconds: 400),
+          .position(
+            center: Geographic(lon: view.lon, lat: view.lat),
+            zoom: view.zoom,
+          ),
+          animation: .ease(duration: const Duration(milliseconds: 400)),
         )
-        .catchError((_) {});
+        .ignore();
   }
 
   Future<void> _addLayers(StyleController style) async {
-    await style.addSource(const GeoJsonSource(id: _source, data: '{"type":"FeatureCollection","features":[]}'));
-    await style.addLayer(
-      const LineStyleLayer(
-        id: 'travel-casing',
-        sourceId: _source,
-        paint: {'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.8},
-        layout: {'line-cap': 'round', 'line-join': 'round'},
-      ),
+    await style.sources.add(
+      const GeoJsonSource.data(id: _source, data: .text('{"type":"FeatureCollection","features":[]}')),
     );
-    await style.addLayer(
-      const LineStyleLayer(
-        id: 'travel-ride',
-        sourceId: _source,
-        filter: [
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'line',
+        'id': 'travel-casing',
+        'source': _source,
+        'paint': {'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.8},
+        'layout': {'line-cap': 'round', 'line-join': 'round'},
+      }),
+    );
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'line',
+        'id': 'travel-ride',
+        'source': _source,
+        'filter': [
           '==',
           ['get', 'kind'],
           'ride',
         ],
-        paint: {
+        'paint': {
           'line-color': '#1d4ed8',
           'line-width': 3.5,
           'line-dasharray': [2, 1.5],
         },
-      ),
+      }),
     );
-    await style.addLayer(
-      const LineStyleLayer(
-        id: 'travel-walk',
-        sourceId: _source,
-        filter: [
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'line',
+        'id': 'travel-walk',
+        'source': _source,
+        'filter': [
           '==',
           ['get', 'kind'],
           'walk',
         ],
-        paint: {
+        'paint': {
           'line-color': '#1d4ed8',
           'line-width': 3,
           'line-dasharray': [0.1, 2],
         },
-        layout: {'line-cap': 'round'},
-      ),
+        'layout': {'line-cap': 'round'},
+      }),
     );
-    await style.addLayer(
-      const CircleStyleLayer(
-        id: 'travel-spot',
-        sourceId: _source,
-        filter: [
+    await style.layers.add(
+      StyleLayer.fromJson(const {
+        'type': 'circle',
+        'id': 'travel-spot',
+        'source': _source,
+        'filter': [
           '==',
           ['get', 'kind'],
           'spot',
         ],
-        paint: {
+        'paint': {
           'circle-color': '#1d4ed8',
           'circle-radius': 7,
           'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 2,
         },
-      ),
+      }),
     );
     _style = style;
     final trips = await _trips?.catchError((_) => <Trip>[]);
@@ -570,29 +578,20 @@ class _TravelScreenState extends State<TravelScreen> {
                             final view = fitLine(at.line, size.maxWidth, size.maxHeight, maxZoom: 12);
                             _mapSize = size.biggest;
                             return MapLibreMap(
-                              onEvent: (e) {
-                                switch (e) {
-                                  case MapEventMapCreated(:final mapController):
-                                    _map = mapController;
-                                  case MapEventClick(:final point):
-                                    setState(() => _searching = false);
-                                    _change(place: (name: t.plannerPointMap, lon: point.lon, lat: point.lat));
-                                  default:
-                                }
+                              onMapCreated: (c) => _map = c,
+                              onClick: (e) {
+                                setState(() => _searching = false);
+                                _change(place: (name: t.plannerPointMap, lon: e.point.lon, lat: e.point.lat));
                               },
-                              options: MapOptions(
-                                initStyle: swisstopoStyle(widget.api.server),
-                                initCenter: Geographic(lon: view.lon, lat: view.lat),
-                                initZoom: view.zoom,
-                                minZoom: chMinZoom,
-                                maxBounds: chMaxBounds,
-                              ),
+                              options: mapOptions(swisstopoStyle(widget.api.server), view),
                               onStyleLoaded: (style) async {
                                 await addRouteLine(style, at.line);
                                 await _addLayers(style);
-                                await showMyLocation(_map);
                               },
-                              children: const [Positioned(right: 12, bottom: 64, child: NorthButton())],
+                              children: const [
+                                MyLocationDot(),
+                                Positioned(right: 12, bottom: 64, child: NorthButton()),
+                              ],
                             );
                           },
                         ),

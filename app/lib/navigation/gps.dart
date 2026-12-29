@@ -66,13 +66,19 @@ Stream<Fix> gpsFixes(AppLocalizations t) {
 /// With [maxAge], a last known position older than that is not taken (it
 /// may be where the train left from).
 Future<({double lon, double lat})?> knownPosition({Duration? maxAge}) async {
+  final at = await knownFix(maxAge: maxAge);
+  return at == null ? null : (lon: at.longitude, lat: at.latitude);
+}
+
+/// [knownPosition] with its accuracy.
+Future<Position?> knownFix({Duration? maxAge}) async {
   try {
     if (!await Geolocator.isLocationServiceEnabled()) return null;
     final p = await Geolocator.checkPermission();
     if (p != LocationPermission.whileInUse && p != LocationPermission.always) return null;
     final last = await Geolocator.getLastKnownPosition();
     final fresh = last != null && (maxAge == null || DateTime.now().difference(last.timestamp) <= maxAge);
-    final at = fresh
+    return fresh
         ? last
         : await Geolocator.getCurrentPosition(
             locationSettings: LocationSettings(
@@ -80,7 +86,6 @@ Future<({double lon, double lat})?> knownPosition({Duration? maxAge}) async {
               timeLimit: Duration(seconds: maxAge == null ? 5 : 15),
             ),
           );
-    return (lon: at.longitude, lat: at.latitude);
   } on Object {
     return null; // no fix in time, or no plugin (tests)
   }

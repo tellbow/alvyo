@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -7,18 +8,57 @@ import 'package:maplibre/maplibre.dart';
 import 'l10n/app_localizations.dart';
 import 'navigation/gps.dart';
 
-/// Shows the phone's position on [map], if the app may already use the
-/// location; never asks. MapLibre's own dot, not the GPS of a hike:
-/// geolocator has one stream for the whole app, and the first listener's
-/// settings would hold for the hike too. Call it once the style is loaded
-/// (Android draws the dot into it).
-Future<void> showMyLocation(MapController? map) async {
-  if (map == null || await locationAccess() != LocationAccess.allowed) return;
-  try {
-    await map.enableLocation();
-  } on Object {
-    // the map is gone
+/// The phone's position on a map, if the app may already use the location;
+/// never asks. In [MapLibreMap.children]. Looked up every few seconds, not
+/// the GPS stream of a hike: geolocator has one stream for the whole app,
+/// and the first listener's settings would hold for the hike too.
+class MyLocationDot extends StatefulWidget {
+  const MyLocationDot({super.key});
+
+  @override
+  State<MyLocationDot> createState() => _MyLocationDotState();
+}
+
+class _MyLocationDotState extends State<MyLocationDot> {
+  final _at = StreamController<UserLocation>();
+  late final Timer _timer;
+  bool _looking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _look());
+    _look();
   }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    _at.close();
+    super.dispose();
+  }
+
+  Future<void> _look() async {
+    // Not under another screen, nor with the app in the background.
+    final app = WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed;
+    if (_looking || app != AppLifecycleState.resumed || !TickerMode.getValuesNotifier(context).value.enabled) return;
+    _looking = true;
+    final p = await knownFix(maxAge: const Duration(seconds: 10));
+    _looking = false;
+    if (p == null || !mounted) return;
+    _at.add(
+      UserLocation(
+        position: Geographic(lon: p.longitude, lat: p.latitude),
+        accuracy: p.accuracy,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => UserLocationLayer(
+    locations: _at.stream,
+    style: const UserLocationStyle(color: Color(0xff2563eb)), // as the dot of a hike
+  );
 }
 
 /// «Mein Standort» as in Apple's and Google's maps: moves the map to the
@@ -42,7 +82,6 @@ class _MyLocationButtonState extends State<MyLocationButton> {
     final ({double lon, double lat})? at;
     try {
       if (!await _allowed()) return;
-      await showMyLocation(widget.map());
       at = await knownPosition(maxAge: const Duration(minutes: 1));
     } on Object {
       return; // a question already open
@@ -60,9 +99,11 @@ class _MyLocationButtonState extends State<MyLocationButton> {
     if (map == null) return;
     try {
       await map.animateCamera(
-        center: Geographic(lon: at.lon, lat: at.lat),
-        zoom: max(map.getCamera().zoom, 15),
-        nativeDuration: const Duration(milliseconds: 600),
+        .position(
+          center: Geographic(lon: at.lon, lat: at.lat),
+          zoom: max(map.getCamera().zoom, 15),
+        ),
+        animation: .ease(duration: const Duration(milliseconds: 600)),
       );
     } on Object {
       // cut short by a gesture

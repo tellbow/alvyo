@@ -12,16 +12,14 @@ class NorthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bearing = MapCamera.maybeOf(context)?.bearing ?? 0;
+    final bearing = CameraPosition.maybeOf(context)?.bearing ?? 0;
     // Within half a degree it is north: pinching turns the map a little.
     if (bearing.abs() < 0.5 || (360 - bearing).abs() < 0.5) return const SizedBox.shrink();
     return FloatingActionButton.small(
       key: const Key('map-north'),
       heroTag: null, // several on a stack of screens
       tooltip: AppLocalizations.of(context).mapNorth,
-      onPressed: () => MapController.maybeOf(
-        context,
-      )?.animateCamera(bearing: 0, nativeDuration: const Duration(milliseconds: 300)).catchError((_) {}),
+      onPressed: () => MapController.maybeOf(context)?.animateCamera(const .position(bearing: 0)).ignore(),
       child: Transform.rotate(angle: -bearing * degree2Radian, child: const Icon(Icons.navigation)),
     );
   }

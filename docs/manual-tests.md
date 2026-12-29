@@ -435,6 +435,13 @@ Checked so far only in the simulator, with made-up or simulated positions
       fills most of the screen; the map cannot be pushed away from it, but
       far enough that Ticino shows above the sheet and every border can be
       pushed into the middle (issue 96).
+- [ ] **The maps on the new engine, and 3D** (36, maplibre 0.5): the mountain
+      button tilts the map on a route, Planen, Entdecken, a journey,
+      Reichweite, Aufzeichnen and a hike; the terrain stands out, the same
+      button lays it flat. Moving, zooming and turning stay smooth on an
+      older phone, also in 3D; the battery on a hike of some hours with the
+      map on, flat and in 3D; an offline map without reception (flat, its
+      terrain needs a connection). iPhone and Android, release builds.
 - [x] **Route maps on the cards**: on «Touren» and one's profile, a route
       card shows the route's map; tapped, it flies into the route screen and
       fades into the live map; back, it shrinks into the card.
@@ -540,7 +547,8 @@ emulator ran the integration tests offline, navigate and journey
   (debug builds) do not.
   Emulator 2026-10-18 (release APK, production): «Planen» showed no map
   (feedback issues 10, 18: R8 renamed Flutter's PlatformView, which
-  maplibre_android finds by name); with `proguard-rules.pro` it shows.
+  maplibre_android finds by name); fixed. Emulator 2026-12-29 (release
+  build of the map alone, maplibre 0.5): it shows, flat and in 3D.
   Routes, journeys and the offline map still to check on a phone.
 - [ ] **The location on «Entdecken»**: «Standort erlauben» asks; refused
   twice, the next tap says to allow it in the settings and «Einstellungen

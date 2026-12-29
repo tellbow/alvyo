@@ -460,6 +460,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mapNorth => 'Nach Norden ausrichten';
 
   @override
+  String get map3dOn => 'Gelände in 3D zeigen';
+
+  @override
+  String get map3dOff => 'Gelände flach zeigen';
+
+  @override
   String get mapHuts => 'Hütten';
 
   @override

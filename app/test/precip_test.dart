@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'recording_style.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -7,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:maplibre/maplibre.dart';
 import 'package:alvyo/api.dart';
 import 'package:alvyo/l10n/app_localizations.dart';
 import 'package:alvyo/precip.dart';
@@ -37,24 +38,6 @@ final _timeline = {
   ],
   'attribution': 'MeteoSchweiz',
 };
-
-/// Records what is done to the map's style.
-class _Style implements StyleController {
-  final calls = <String>[];
-
-  @override
-  dynamic noSuchMethod(Invocation i) {
-    final arg = i.positionalArguments.firstOrNull;
-    final what = switch (arg) {
-      ImageSource(:final id) => 'source $id',
-      RasterStyleLayer(:final id, :final sourceId) => '$id on $sourceId below ${i.namedArguments[#belowLayerId]}',
-      final String id => id,
-      _ => '',
-    };
-    calls.add('${i.memberName.toString().split('"')[1]} $what');
-    return Future<void>.value();
-  }
-}
 
 PrecipController _controller(ValueNotifier<Set<String>> overlays) => PrecipController(
   Api(
@@ -102,23 +85,19 @@ void main() {
   test('one layer moves from picture to picture below the places; switched off, all go', () async {
     final overlays = ValueNotifier<Set<String>>({});
     final c = _controller(overlays);
-    final style = _Style();
+    final style = RecordingStyle();
     c.attach(style, below: 'places');
     expect(style.calls, isEmpty);
 
     overlays.value = {'precip'};
     await pumpEventQueue();
     final ids = [for (final f in c.timeline.value!.frames) 'precip-${f.url.hashCode}'];
-    expect(style.calls, ['addSource source ${ids[1]}', 'addLayer precip on ${ids[1]} below places']);
+    expect(style.calls, ['addSource ${ids[1]}', 'addLayer precip on ${ids[1]} below places']);
 
     style.calls.clear();
     c.index.value = 2;
     await pumpEventQueue();
-    expect(style.calls, [
-      'addSource source ${ids[2]}',
-      'removeLayer precip',
-      'addLayer precip on ${ids[2]} below places',
-    ]);
+    expect(style.calls, ['addSource ${ids[2]}', 'removeLayer precip', 'addLayer precip on ${ids[2]} below places']);
 
     style.calls.clear();
     overlays.value = {};

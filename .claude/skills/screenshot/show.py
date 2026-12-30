@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Shows PNG images with the Kitty graphics protocol (Ghostty): by default
-pinned to the top right of the terminal Claude Code runs in, leaving its
-bottom rows free for a question box; with --window in a new Ghostty window,
-closed with Enter. The shell of a tool call has no terminal of its own, so
-the image goes to the first ancestor process that has one.
+"""Shows PNG images with the Kitty graphics protocol. In Rex they open in a
+floating window over Claude Code's tab, one pane per image, which the user
+moves, resizes and minimizes; the image follows the pane's size and q or Enter
+closes it. Elsewhere (Ghostty) they are pinned to the top right of the terminal
+Claude Code runs in, leaving its bottom rows free for a question box; with
+--window in a new Ghostty window, closed with Enter. The shell of a tool call
+has no terminal of its own, so a pinned image goes to the first ancestor
+process that has one.
 
     show.py shot.png [more.png ...] [--window] [--keep-rows 20]
-    show.py --clear      removes the images shown in Claude Code's terminal
+    show.py --clear      removes the images shown before
 
 Each show first removes the images shown before, so at most one set stays
 on the screen. Several images sit side by side, the first on the right.
@@ -20,13 +23,16 @@ the wrong place.
 import argparse
 import base64
 import fcntl
+import json
 import os
 import shutil
+import signal
 import struct
 import subprocess
 import sys
 import tempfile
 import termios
+import tty as ttymode
 
 
 def terminal() -> str:
@@ -108,14 +114,79 @@ def fitting(path: str, size: os.terminal_size) -> int:
     return max(10, min(size.columns - 2, int((size.lines - 3) * 2 * w / h)))
 
 
+def rex(*args: str) -> dict:
+    return json.loads(subprocess.check_output(["rex", *args], text=True))
+
+
+def rex_state() -> str:
+    """The file with the panes shown for this Claude Code pane."""
+    return os.path.join(CACHE, os.environ["REX_BLOCK"].replace(":", "-") + ".json")
+
+
+def close_panes() -> None:
+    """Closes the panes shown before, wherever the user has moved them."""
+    try:
+        with open(rex_state()) as f:
+            blocks = json.load(f)
+    except FileNotFoundError:
+        return
+    for block in blocks:
+        # Fails for a pane the user has already closed.
+        subprocess.run(["rex", "block", "close", block], capture_output=True)
+    os.remove(rex_state())
+
+
+def floating(images: list[str]) -> None:
+    """The images side by side in a floating window at the top right, without
+    taking the focus from Claude Code."""
+    layout = None
+    for n, path in enumerate(reversed(images), 1):
+        command = [sys.executable, os.path.abspath(__file__), "--view", path]
+        options = {"shell": "none", "command": command}
+        pane = {"block": {"flavor": "com.superlogical.terminal.shell", "label": os.path.basename(path), "options": options}}
+        layout = {"split": {"direction": "horizontal", "ratio": 1 / n, "before": pane, "after": layout}} if layout else pane
+    me = rex("whoami", "--json")
+    call = {"window_id": me["window_id"], "bounds": [0.45, 0.03, 0.53, 0.6], "layout": layout}
+    shown = rex("api", "call", "-s", me["session_id"], "session.new_layer", json.dumps(call))
+    os.makedirs(CACHE, exist_ok=True)
+    with open(rex_state(), "w") as f:
+        json.dump(shown["block_ids"], f)
+
+
+def view(path: str) -> None:
+    """Fills this terminal with the image, again after every resize."""
+    w, h = pixels(path)
+    name = base64.b64encode(path.encode()).decode()
+
+    def draw(*_) -> None:
+        rows, cols, aspect = size_of(sys.stdout)
+        c = max(1, min(cols, int(rows * aspect * w / h)))
+        os.write(1, f"\x1b[?25l\x1b_Ga=d,d=A,q=2\x1b\\\x1b[2J\x1b[H\x1b_Gf=100,t=f,a=T,c={c},C=1,q=2;{name}\x1b\\".encode())
+
+    ttymode.setcbreak(0)
+    signal.signal(signal.SIGWINCH, draw)
+    draw()
+    while os.read(0, 1) not in (b"q", b"\n", b""):
+        pass
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("images", nargs="*")
-    p.add_argument("--clear", action="store_true", help="remove the images shown in Claude Code's terminal")
-    p.add_argument("--window", action="store_true", help="in a new Ghostty window instead of Claude Code's terminal")
-    p.add_argument("--keep-rows", type=int, default=20, help="rows left free at the bottom, for a question box")
+    p.add_argument("--clear", action="store_true", help="remove the images shown before")
+    p.add_argument("--window", action="store_true", help="in a new Ghostty window")
+    p.add_argument("--keep-rows", type=int, default=20, help="rows left free below pinned images, for a question box")
     p.add_argument("--here", action="store_true", help=argparse.SUPPRESS)  # inside the new window
+    p.add_argument("--view", help=argparse.SUPPRESS)  # inside a Rex pane
     a = p.parse_args()
+    if a.view:
+        view(a.view)
+        return
+    in_rex = "REX_BLOCK" in os.environ
+    if a.clear and in_rex:
+        close_panes()
+        print("screenshot panes closed")
+        return
     if a.clear:
         dev = terminal()
         with open(dev, "w") as tty:
@@ -136,6 +207,10 @@ def main() -> None:
         cmd = [sys.executable, os.path.abspath(__file__), "--here", *images]
         subprocess.run(["open", "-na", "Ghostty.app", "--args", "--window-width=170", "--window-height=60", "-e", *cmd], check=True)
         print(f"shown in a new Ghostty window: {', '.join(images)}")
+    elif in_rex:
+        close_panes()
+        floating(images)
+        print(f"shown in a floating Rex window, left to right: {', '.join(images)}")
     else:
         dev = terminal()
         with open(dev, "w") as tty:

@@ -23,7 +23,7 @@ void main() {
     }
   }
 
-  Future<void> settle(WidgetTester tester) => tester.pump(const Duration(seconds: 1));
+  Future<void> settle(WidgetTester tester) => run(tester, const Duration(seconds: 1));
 
   /// Closes the keyboard, which covers the bottom of a sheet, and taps [key].
   Future<void> tapBelowKeyboard(WidgetTester tester, Key key) async {
@@ -114,7 +114,9 @@ void main() {
     );
     expect((await api.route(route.id)).description, note);
 
-    // Likes and comments in their tab.
+    // Likes and comments in their tab, the last of a row that scrolls.
+    await tester.ensureVisible(find.byKey(const Key('tab-comments')));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('tab-comments')));
     await settle(tester);
     await scrollTo(tester, find.byKey(const Key('like')));

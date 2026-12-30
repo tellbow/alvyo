@@ -97,7 +97,7 @@ void main() {
       );
       await waitFor(tester, find.byKey(const Key('friend-invite-accept')));
       await settle(tester);
-      expect(find.text('Beat Test invites you'), findsOneWidget);
+      expect(find.text('Beat Test would like to be friends'), findsOneWidget);
       await tester.tap(find.byKey(const Key('friend-invite-accept')));
       await waitFor(tester, find.byKey(const Key('friend-invite-done')));
       expect([for (final f in (await me.friends()).friends) f.username], contains(name));

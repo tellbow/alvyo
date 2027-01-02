@@ -1,6 +1,7 @@
 package ch.tellbow.alvyo
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -58,6 +59,16 @@ class MainActivity : FlutterFragmentActivity() {
         }
         // Hikes from watches (HealthConnect.kt).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "alvyo/health").setMethodCallHandler(HealthConnect(this))
+    }
+
+    // A provider's sign-in, from SignInAnswerActivity: release builds of Flutter
+    // (from 3.50) drop links this activity's own intent filters do not name.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val link = intent.data ?: return
+        if (link.scheme == "alvyo" && link.host == "signin") {
+            flutterEngine?.navigationChannel?.pushRouteInformation(link.toString())
+        }
     }
 
     /**

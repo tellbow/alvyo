@@ -542,6 +542,12 @@ emulator ran the integration tests offline, navigate and journey
   login screen without a message; while a sign-in is open, switch away and
   back. Emulator 2026-11-04 (debug APK, local API, the fake provider as
   `google`): the Custom Tab closed, the same activity came back logged in.
+  Only a release build shows whether the answer arrives: Flutter's check of
+  links (from 3.50) lets everything pass in debug builds, and dropped it from
+  1.24.1 to 1.28.0 (feedback issue 99). Emulator 2027-01-02 (release APK,
+  production): after «Continue with Google», `adb shell am start -a
+  android.intent.action.VIEW -d 'alvyo://signin?code=x'` says that logging in
+  did not work (before the fix: nothing). A real login still to check.
 - [ ] **The map in a release build** (production): routes, journeys, the
   offline map; release builds shrink the code, which the emulator tests
   (debug builds) do not.

@@ -22,7 +22,10 @@ features that need new API endpoints work only after a release.
 ```sh
 ADB=/opt/homebrew/share/android-commandlinetools/platform-tools/adb
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+# JDK 21: lint crashes on 17 in release builds. For Gradle too: `flutter config
+# --jdk-dir` (17 for the emulator) wins over JAVA_HOME.
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export GRADLE_OPTS="-Dorg.gradle.java.home=$JAVA_HOME"
 ```
 
 1. **Release key:** `test -f app/android/key.properties`. Missing: stop
